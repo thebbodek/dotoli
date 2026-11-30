@@ -2,6 +2,7 @@ import {
   Flex,
   ORDER_DATE_INFO_DAY_TYPES,
   ORDER_INPUT_CARD_ORDER_STATUSES,
+  ORDER_ONE_TIME_CHANGE_NOTE,
   OrderBoxItem,
   OrderDateInfoDayType,
   OrderInputCard,
@@ -30,6 +31,8 @@ const DAY_TYPE_LABELS: Record<OrderDateInfoDayType, string> = {
 };
 
 const LOCKED_DESCRIPTION = '주문이 마감된 날이에요';
+
+const NOTE_DESCRIPTION = '월 18시 마감';
 
 const DESCRIPTIONS: Partial<Record<OrderInputCardOrderStatus, string>> = {
   [ORDER_INPUT_CARD_ORDER_STATUSES.UNSET]: '오늘 18시 마감 · 입력 필요',
@@ -68,6 +71,7 @@ const meta = {
     dayLabel: { control: 'text', type: { name: 'string', required: true } },
     dateLabel: { control: 'text', table: { type: { summary: 'string' } } },
     description: { control: 'text', table: { type: { summary: 'string' } } },
+    note: { control: 'text', table: { type: { summary: 'string' } } },
     isLocked: {
       control: 'boolean',
       table: { defaultValue: { summary: 'false' } },
@@ -158,6 +162,28 @@ export const LockedReasons: Story = {
           key={card.dateLabel}
           orderStatus={ORDER_INPUT_CARD_ORDER_STATUSES.UNSET}
           isLocked
+        />
+      ))}
+    </Flex>
+  ),
+};
+
+export const WithNote: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ items, onAction }) => (
+    <Flex direction='column' gap='12'>
+      {[false, true].map((isLocked) => (
+        <OrderInputCard
+          className={CARD_WIDTH_STYLE}
+          dateLabel='16일'
+          dayLabel='월'
+          description={isLocked ? LOCKED_DESCRIPTION : NOTE_DESCRIPTION}
+          isLocked={isLocked}
+          items={items}
+          key={`${isLocked}`}
+          note={ORDER_ONE_TIME_CHANGE_NOTE}
+          orderStatus={ORDER_INPUT_CARD_ORDER_STATUSES.ORDERED}
+          onAction={onAction}
         />
       ))}
     </Flex>

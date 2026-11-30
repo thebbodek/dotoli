@@ -18,6 +18,8 @@ export const ORDER_PUBLIC_HOLIDAY_LABEL = '공휴일';
 
 export const ORDER_PUBLIC_HOLIDAY_SUFFIX = `· ${ORDER_PUBLIC_HOLIDAY_LABEL}`;
 
+export const ORDER_ONE_TIME_CHANGE_NOTE = '· 이번만 변경';
+
 export const ORDER_DATE_INFO_THEMES = {
   DEFAULT: 'default',
   MUTED: 'muted',
@@ -38,7 +40,7 @@ export const ORDER_DATE_INFO_DAY_TYPES = {
 export const ORDER_DATE_INFO_BASE_STYLE = 'flex-v-stack items-start';
 
 export const ORDER_DATE_INFO_TITLE_STYLE =
-  'flex-h-stack items-center gap-[4px]';
+  'flex-h-stack items-baseline gap-[4px]';
 
 export const ORDER_DATE_INFO_TITLE_WITH_DESCRIPTION_STYLE = '-mb-0.5';
 
@@ -51,6 +53,15 @@ export const ORDER_DATE_INFO_TITLE_COLORS: Record<
   [ORDER_DATE_INFO_THEMES.DEFAULT]: COLOR_VARIANTS.GRAY_700,
   [ORDER_DATE_INFO_THEMES.MUTED]: COLOR_VARIANTS.GRAY_400,
   [ORDER_DATE_INFO_THEMES.RED]: COLOR_VARIANTS.RED_600,
+};
+
+export const ORDER_DATE_INFO_NOTE_COLORS: Record<
+  OrderDateInfoTheme,
+  ColorVariants
+> = {
+  [ORDER_DATE_INFO_THEMES.DEFAULT]: COLOR_VARIANTS.YELLOW_700,
+  [ORDER_DATE_INFO_THEMES.MUTED]: COLOR_VARIANTS.YELLOW_600,
+  [ORDER_DATE_INFO_THEMES.RED]: COLOR_VARIANTS.YELLOW_700,
 };
 
 export const ORDER_DATE_INFO_TITLE_VARIANTS: Record<

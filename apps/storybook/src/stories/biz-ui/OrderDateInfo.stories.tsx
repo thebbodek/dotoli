@@ -1,5 +1,4 @@
 import {
-  COLOR_VARIANTS,
   CTA_BUTTON_SIZES,
   CTA_BUTTON_THEMES,
   CTA_BUTTON_VARIANTS,
@@ -8,6 +7,7 @@ import {
   ORDER_DATE_INFO_DAY_TYPES,
   ORDER_DATE_INFO_SIZES,
   ORDER_DATE_INFO_THEMES,
+  ORDER_ONE_TIME_CHANGE_NOTE,
   OrderBox,
   OrderBoxItem,
   OrderDateInfo,
@@ -34,12 +34,12 @@ const EDIT_LABEL = '주문 수정';
 
 const DESCRIPTION = '오늘 18시 마감 · 입력 필요';
 
-const HIGHLIGHTED_DESCRIPTION = (
-  <>
-    월 18시 마감 ·{' '}
-    <Typography color={COLOR_VARIANTS.YELLOW_600}>이번만 변경</Typography>
-  </>
-);
+const NOTE_DAY_TYPE_OPTIONS = [
+  ORDER_DATE_INFO_DAY_TYPES.WEEKDAY,
+  ORDER_DATE_INFO_DAY_TYPES.WEEKEND,
+];
+
+const NOTE_DESCRIPTION = '월 18시 마감';
 
 interface DescriptionCase {
   caseLabel: string;
@@ -102,6 +102,7 @@ const meta = {
   argTypes: {
     title: { control: 'text' },
     description: { control: 'text' },
+    note: { control: 'text' },
     theme: {
       control: 'inline-radio',
       options: THEME_OPTIONS,
@@ -177,13 +178,33 @@ export const WithDescription: Story = {
   ),
 };
 
-// description 은 ReactNode 라 부분 강조 색은 쓰는 쪽이 정한다
-export const WithHighlightedDescription: Story = {
-  args: {
-    title: '16일',
-    description: HIGHLIGHTED_DESCRIPTION,
-  },
+export const WithNote: Story = {
   parameters: { controls: { disable: true }, layout: 'padded' },
+  render: () => (
+    <Flex direction='column' gap='16'>
+      {THEME_OPTIONS.map((theme) => (
+        <Flex align={{ items: 'start' }} gap='16' key={theme}>
+          <Typography
+            className={MATRIX_CELL_STYLE}
+            color='gray-500'
+            variant='label-bold'
+          >
+            {theme}
+          </Typography>
+          {NOTE_DAY_TYPE_OPTIONS.map((dayType) => (
+            <OrderDateInfo
+              dayType={dayType}
+              description={NOTE_DESCRIPTION}
+              key={dayType}
+              note={ORDER_ONE_TIME_CHANGE_NOTE}
+              theme={theme}
+              title='16일'
+            />
+          ))}
+        </Flex>
+      ))}
+    </Flex>
+  ),
 };
 
 export const WithOrderBox: Story = {

@@ -5,6 +5,7 @@ import {
   ORDER_DATE_INFO_DAY_TYPE_SUFFIXES,
   ORDER_DATE_INFO_DAY_TYPES,
   ORDER_DATE_INFO_DESCRIPTION_COLOR,
+  ORDER_DATE_INFO_NOTE_COLORS,
   ORDER_DATE_INFO_SIZES,
   ORDER_DATE_INFO_THEMES,
   ORDER_DATE_INFO_TITLE_COLORS,
@@ -19,6 +20,7 @@ import { TYPOGRAPHY_VARIANTS } from '@/variants';
 const OrderDateInfo = ({
   title,
   description,
+  note,
   theme = ORDER_DATE_INFO_THEMES.DEFAULT,
   size = ORDER_DATE_INFO_SIZES.MD,
   dayType = ORDER_DATE_INFO_DAY_TYPES.WEEKDAY,
@@ -40,6 +42,14 @@ const OrderDateInfo = ({
         >
           <span>{title}</span>
           {!!suffix && <span>{suffix}</span>}
+          {!!note && (
+            <Typography
+              color={ORDER_DATE_INFO_NOTE_COLORS[theme]}
+              variant={TYPOGRAPHY_VARIANTS.LABEL}
+            >
+              {note}
+            </Typography>
+          )}
         </Typography>
       )}
       {!!description && (

@@ -34,7 +34,7 @@ export interface OrderInputCardButtonStyles
 
 export interface OrderInputCardProps
   extends Pick<HTMLAttributes<HTMLDivElement>, 'className'>,
-    Pick<OrderDateInfoProps, 'description' | 'dayType'> {
+    Pick<OrderDateInfoProps, 'description' | 'note' | 'dayType'> {
   orderStatus: OrderInputCardOrderStatus;
   dayLabel: string;
   dateLabel?: string;

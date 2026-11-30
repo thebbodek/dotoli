@@ -1,4 +1,4 @@
-import { HTMLAttributes, ReactNode } from 'react';
+import { HTMLAttributes } from 'react';
 
 import {
   ORDER_DATE_INFO_DAY_TYPES,
@@ -18,7 +18,8 @@ export type OrderDateInfoDayType =
 export interface OrderDateInfoProps
   extends Pick<HTMLAttributes<HTMLDivElement>, 'className'> {
   title?: string;
-  description?: ReactNode;
+  description?: string;
+  note?: string;
   theme?: OrderDateInfoTheme;
   size?: OrderDateInfoSize;
   dayType?: OrderDateInfoDayType;

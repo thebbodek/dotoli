@@ -11,7 +11,7 @@ Figma: [Order 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 | 컴포넌트          | 티켓       | 설명                                                        |
 | ----------------- | ---------- | ----------------------------------------------------------- |
 | `OrderBox`        | DOTOLI-230 · 335 · 354 · 351 · 355 | 패키지별 수량 상자. 355에서 DS Figma 상자형만 남기고, 한 줄을 비공개 `OrderBoxCell`로 되돌리고, 수량을 숫자로 받아 DS가 조립 |
-| `OrderDateInfo`   | DOTOLI-231 · 336 · 350 · 356 | 날짜 제목 + 설명 글자 묶음. `theme` × `size` × `dayType`. 356에서 한 줄 날짜 행(버튼 · 배지 포함)을 교체 |
+| `OrderDateInfo`   | DOTOLI-231 · 336 · 350 · 356 · 364 | 날짜 제목 + 설명 글자 묶음. `theme` × `size` × `dayType`. 356에서 한 줄 날짜 행(버튼 · 배지 포함)을 교체, 364에서 제목 옆 보조 라벨 `note` 추가 |
 | `QuantityStepper` | DOTOLI-232 | 상품 + 수량 증감 + 총계. Order 계열 첫 상호작용 컴포넌트    |
 | `OrderInputCard`  | DOTOLI-233 · 346 · 357 | `orderStatus` 3종(`unset` · `zero` · `ordered`) × `isLocked` × `dayType`. 357에서 상태 이름을 바꾸고 마감을 `isLocked`로 분리 |
 | `OrderNotiCollapse` | DOTOLI-264 | `type` 4종 × `isOpen`. **헤더만** 그리고 접히는 내용은 소비 앱이 형제로 둠 |
@@ -116,7 +116,7 @@ DOTOLI-355 전의 결정입니다. 코드는 없어졌지만 다른 문서가 �
 | `theme` | `default`(기본) · `muted` · `red` | 제목 색 `gray-700` · `gray-400` · `red-600` |
 | `size` | `md`(기본) · `lg` | 제목 `body-semibold`(16) · `body-lg-semibold`(18) |
 | `dayType` | `weekday`(기본) · `weekend` · `publicHoliday` | 제목 뒤 꼬리말 없음 · 「· 휴일」 · 「· 공휴일」 |
-| `hasTitle` · `hasDescription` | boolean | **prop이 아니라 `title` · `description` 유무로 파생** |
+| `hasTitle` · `hasDescription` · `hasNote` | boolean | **prop이 아니라 `title` · `description` · `note` 유무로 파생** |
 
 Figma 18개 심볼(3 × 2 × 3)이 전부 있습니다.
 
@@ -125,7 +125,8 @@ Figma 18개 심볼(3 × 2 × 3)이 전부 있습니다.
 | 요소 | Figma | 구현 |
 | --- | --- | --- |
 | 묶음 | 세로 쌓기, 왼쪽 정렬, 폭 hug | `flex-v-stack items-start` |
-| 제목 줄 | 제목 + 꼬리말, 사이 4, 아래 여백 -2 | `flex-h-stack items-center gap-[4px]`, 설명이 있을 때만 `-mb-0.5` |
+| 제목 줄 | 제목 + 꼬리말 + 보조 라벨, 사이 4, 세로 정렬 baseline, 아래 여백 -2 | `flex-h-stack items-baseline gap-[4px]`, 설명이 있을 때만 `-mb-0.5` |
+| 보조 라벨(`note`) | label 14 · 500. `default` · `red` `yellow/700`, `muted` `yellow/600` | `Typography` `label` + `ORDER_DATE_INFO_NOTE_COLORS[theme]` |
 | 설명 | label 14 · 500 `gray-400`(theme와 무관) | `Typography` `label` |
 
 심볼 높이는 md 제목만 23, lg 제목만 26입니다.
@@ -137,6 +138,10 @@ Figma 18개 심볼(3 × 2 × 3)이 전부 있습니다.
 - **휴일 꼬리말은 두 가지입니다.** 「· 휴일」(`weekend`)과 「· 공휴일」(`publicHoliday`)이고, 문구는 `ORDER_HOLIDAY_SUFFIX` · `ORDER_PUBLIC_HOLIDAY_SUFFIX`입니다(356에서는 `Order/shared`, 357부터 이 컴포넌트의 `constants`). DOTOLI-350에서 「· 공휴일」을 옛 표기로 보고 따르지 않았던 것을 뒤집었습니다. DS 개편에서 둘을 구분하기로 해서입니다.
 - **꼬리말은 제목과 다른 `span`입니다.** Figma가 두 글자 사이를 공백이 아니라 간격 4로 띄웠습니다. 종전처럼 문자열로 이어 붙이면(`16일 · 휴일`) 간격이 글꼴 공백 폭에 달립니다.
 - **`hasTitle` · `hasDescription`은 값 유무로 파생합니다.** 계열의 「값 유무로 상태 파생」 기준(DOTOLI-231 `hasDelivery`)과 같습니다.
+- **보조 라벨도 `note` 값 유무로 파생합니다(DOTOLI-364, 11/30 사용자 결정).** Figma는 `hasNote`(기본 false) + `note`(기본 「· 이번만 변경」)인데, `hasNote`를 따로 열면 위 기준에서 벗어나고 「켜면 기본 문구가 나온다」는 숨은 동작이 생깁니다. Figma 기본 문구는 `ORDER_ONE_TIME_CHANGE_NOTE`로 내보내고 쓰는 쪽이 넘깁니다. 고정주문 「이번만 변경」 날짜 목록(시안 `1XFNe18voQAN71SyqCl4qV` E4-B `704:194`)에서 이번만 수량을 바꾼 날을 표시하려고 생겼습니다.
+- **보조 라벨 색은 `theme`에서 파생하고 prop으로 열지 않습니다.** Figma도 색 속성 없이 `theme`별 심볼에 박혀 있습니다. `red`는 날짜만 빨갛고 라벨은 `default`와 같은 `yellow/700`입니다.
+- **제목 줄을 `items-center`에서 `items-baseline`으로 바꿨습니다(DOTOLI-364).** 제목(16 · 18)과 라벨(14)의 크기가 달라 Figma처럼 글자 아랫선을 맞춰야 합니다. 꼬리말은 제목과 글자 크기가 같아 기존 모양은 그대로입니다.
+- **`description`은 다시 `string`입니다(DOTOLI-364).** DOTOLI-362에서 「이번만 변경」을 설명 줄 안에서 노랗게 칠하려고 `ReactNode`로 넓혔는데, 그 표시를 보조 라벨로 옮기면서 되돌렸습니다. 노드를 넘기는 소비 앱 사용처는 0건이었습니다(11/30).
 - **제목 아래 -2는 설명이 있을 때만 겁니다.** CSS에서 마지막 자식의 음수 margin은 묶음 높이를 줄여, 제목만 있을 때 Figma(23)보다 2 작아집니다.
 - **`whitespace-nowrap`은 걸지 않았습니다.** Figma의 hug 표현이고, 담는 쪽이 좁으면 줄을 바꾸는 편이 넘치는 것보다 낫습니다(QuantityStepper 상품명과 같은 판단).
 - **기본 `size`는 Figma 기본값 `md`입니다.** 종전 날짜 행은 18(`lg`)이었으니, 소비 앱이 같은 크기를 유지하려면 `size="lg"`를 넘겨야 합니다.
@@ -146,7 +151,8 @@ Figma 18개 심볼(3 × 2 × 3)이 전부 있습니다.
 | prop | 필수 | 기본값 | 비고 |
 | --- | --- | --- | --- |
 | `title` | | — | `16일` · `12일(목)`. 소비 앱이 포맷. 없으면 제목 줄을 그리지 않음 |
-| `description` | | — | 마감 시각 · 입력 상태 · 잠긴 이유 등. 소비 앱이 조립. `ReactNode`라 일부만 다른 색으로 칠할 수 있음 |
+| `description` | | — | 마감 시각 · 입력 상태 · 잠긴 이유 등. 소비 앱이 조립 |
+| `note` | | — | 제목 줄 끝(꼬리말 뒤)의 보조 라벨. 「· 이번만 변경」은 `ORDER_ONE_TIME_CHANGE_NOTE`. 제목이 없으면 그리지 않음 |
 | `theme` | | `'default'` | `ORDER_DATE_INFO_THEMES` |
 | `size` | | `'md'` | `ORDER_DATE_INFO_SIZES` |
 | `dayType` | | `'weekday'` | `ORDER_DATE_INFO_DAY_TYPES` |
@@ -170,7 +176,7 @@ Figma 18개 심볼(3 × 2 × 3)이 전부 있습니다.
 | `Default` | 컨트롤 패널. 제목 + 설명 |
 | `Matrix` | `theme` × `size` × `dayType` 18조합. Figma 세트와 같은 배치 |
 | `WithDescription` | 제목 + 설명 · 휴일 + 설명 · 흐림 + 설명 · 설명만 |
-| `WithHighlightedDescription` | `description`에 노드를 넘겨 「이번만 변경」만 `yellow-600`으로 칠한 예. 강조 색은 쓰는 쪽이 정함 |
+| `WithNote` | `theme` 3종 × 평일 · 휴일에 보조 라벨 + 설명. 라벨 색이 `theme`을 따르는지 봄 |
 | `WithOrderBox` | 쓰는 쪽 조합 예. `lg` 제목 옆에 `CtaButton`, 아래 [OrderBox](#orderbox). 카드는 스토리가 그림 |
 
 ### 이력
@@ -348,6 +354,7 @@ Figma: 컴포넌트 세트 `309:1965`(문서 `302:1204`). 심볼 12개이고 이
 | `dayLabel` | ✅ | — | 요일 한 글자. `월` · `일` |
 | `dateLabel` | | — | `16일`. OrderDateInfo `title`. 없으면 날짜 줄을 그리지 않음 |
 | `description` | | — | 날짜 아래 줄. 마감 시각 · 입력 상태 · 잠긴 이유 |
+| `note` | | — | 날짜 옆 보조 라벨. OrderDateInfo `note` 그대로(DOTOLI-364). 흐린 카드(잠김 · `zero`)면 `yellow/600` |
 | `isLocked` | | `false` | 버튼을 숨기고 흐린 카드 |
 | `dayType` | | `'weekday'` | `ORDER_DATE_INFO_DAY_TYPES`. 휴일 둘은 요일 원 빨강(흰 카드일 때) + 「· 휴일」 · 「· 공휴일」 |
 | `items` | | — | `ordered` 전용 `OrderBoxItem[]` |
@@ -372,6 +379,7 @@ Figma: 컴포넌트 세트 `309:1965`(문서 `302:1204`). 심볼 12개이고 이
 | `Default` | 컨트롤 패널. `ordered` + 수량 패널 |
 | `Matrix` | `orderStatus` 3 × `dayType` 3 × 잠김 2 = 18조합. Figma 12조합에 공휴일 행을 더함 |
 | `LockedReasons` | 잠긴 이유(주문중지 · 이용 전 · 서비스 해지)를 `description`으로 넘긴 카드 |
+| `WithNote` | `ordered` 카드에 보조 라벨. 열림 · 잠김 두 장 |
 
 ---
 

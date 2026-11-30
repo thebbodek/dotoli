@@ -32,6 +32,7 @@ const OrderInputCard = ({
   dayLabel,
   dateLabel,
   description,
+  note,
   isLocked = false,
   dayType = ORDER_DATE_INFO_DAY_TYPES.WEEKDAY,
   items,
@@ -64,6 +65,7 @@ const OrderInputCard = ({
             className={ORDER_INPUT_CARD_DATE_INFO_STYLE}
             dayType={dayType}
             description={description}
+            note={note}
             theme={DATE_INFO_THEME}
             title={dateLabel}
           />
