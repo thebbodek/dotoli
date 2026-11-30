@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.80
+
+### Patch Changes
+
+- 91622cd: DOTOLI-363 biz-ui > InputMessage 첫 줄 정렬 및 label 타이포 반영
+
 ## 0.0.79
 
 ### Patch Changes
