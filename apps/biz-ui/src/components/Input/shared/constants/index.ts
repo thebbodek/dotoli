@@ -70,10 +70,9 @@ export const INPUT_CONDITION_STATE_LABELS: Record<InputConditionState, string> =
   };
 
 export const INPUT_MESSAGE_ROW_STYLE =
-  'flex-h-stack w-full items-center gap-[2px] text-caption';
+  'flex-h-stack w-full items-start gap-[2px] text-label';
 
-export const INPUT_MESSAGE_BODY_STYLE =
-  'flex-h-stack min-w-0 flex-1 items-center';
+export const INPUT_MESSAGE_BODY_STYLE = 'flex-h-stack min-w-0 flex-1';
 
 export const INPUT_COUNTER_STYLE =
   'ml-auto shrink-0 whitespace-nowrap text-gray-300';
@@ -83,11 +82,12 @@ export const INPUT_COUNTER_CURRENT_STYLE = 'text-gray-800';
 export const INPUT_MESSAGE_ICON_STYLE = 'shrink-0 text-[14px]';
 
 export const INPUT_ERROR_MESSAGE_STYLES = {
-  CONTAINER: 'gap-[2px] text-red-400',
+  CONTAINER: 'items-start gap-[2px] whitespace-pre-line text-red-400',
+  ICON_BOX: 'flex-h-stack h-[1lh] shrink-0 items-center',
   ICON: 'text-red-300',
 } as const;
 
-export const INPUT_CONDITION_LIST_STYLE = 'flex-wrap gap-x-[6px]';
+export const INPUT_CONDITION_LIST_STYLE = 'flex-wrap items-center gap-x-[6px]';
 
 export const INPUT_CONDITION_ITEM_STYLE = 'flex-h-stack items-center gap-[2px]';
 

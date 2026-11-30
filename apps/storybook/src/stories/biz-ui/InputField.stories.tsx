@@ -21,6 +21,20 @@ const PASSWORD_CONDITIONS = [
   { label: '8자 이상', isSatisfied: false },
 ];
 
+const ERROR_MESSAGE_LENGTHS = [
+  { name: '한 줄', errorMessage: '인증번호가 일치하지 않아요' },
+  {
+    name: '자동 줄바꿈',
+    errorMessage:
+      '인증번호를 5회 잘못 입력했어요. 잠시 후 인증번호를 다시 요청해 주세요',
+  },
+  {
+    name: '\\n 줄바꿈',
+    errorMessage:
+      '인증번호를 5회 틀렸어요.\n확인 버튼을 눌러 인증번호를 다시 받아주세요',
+  },
+] satisfies Array<{ name: string } & Pick<InputFieldProps, 'errorMessage'>>;
+
 const CONSUMER_STATES = [
   { name: 'default', value: '' },
   { name: 'filled', value: '입력완료' },
@@ -150,6 +164,29 @@ export const States: Story = {
             className={FIELD_WIDTH}
             label={label}
             placeholder={placeholder}
+            onChange={() => {}}
+          />
+        </Flex>
+      ))}
+    </Flex>
+  ),
+};
+
+export const ErrorMessageWrap: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ label, placeholder }) => (
+    <Flex align={{ items: 'start' }} gap='24' wrap='wrap'>
+      {ERROR_MESSAGE_LENGTHS.map(({ name, errorMessage }) => (
+        <Flex direction='column' gap='12' key={name}>
+          <Typography color='gray-500' variant='label-bold'>
+            {name}
+          </Typography>
+          <InputField
+            className={FIELD_WIDTH}
+            errorMessage={errorMessage}
+            label={label}
+            placeholder={placeholder}
+            value='123456'
             onChange={() => {}}
           />
         </Flex>

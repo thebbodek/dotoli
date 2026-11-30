@@ -38,15 +38,17 @@ const InputMessage = ({
           id={id}
           role='alert'
         >
-          <Icon
-            className={clsx(
-              INPUT_MESSAGE_ICON_STYLE,
-              INPUT_ERROR_MESSAGE_STYLES.ICON,
-            )}
-            iconKey={INPUT_MESSAGE_ICON_KEYS.ERROR}
-            weight={ICON_WEIGHTS.FILL}
-            aria-hidden
-          />
+          <span className={INPUT_ERROR_MESSAGE_STYLES.ICON_BOX}>
+            <Icon
+              className={clsx(
+                INPUT_MESSAGE_ICON_STYLE,
+                INPUT_ERROR_MESSAGE_STYLES.ICON,
+              )}
+              iconKey={INPUT_MESSAGE_ICON_KEYS.ERROR}
+              weight={ICON_WEIGHTS.FILL}
+              aria-hidden
+            />
+          </span>
           {errorMessage}
         </p>
       )}

@@ -96,11 +96,15 @@ Figma: [InputField](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-
 
 | 형태            | 구성                                                                     |
 | --------------- | ------------------------------------------------------------------------ |
-| 에러 메시지     | `WarningCircle` 14px `red/300` + `caption` `red/400`, gap 2px            |
-| 조건 체크리스트 | `CheckCircle` 14px + `caption`, 항목 간 gap 6px / 아이콘↔텍스트 gap 2px |
-| 글자 수 카운터  | `caption`. 현재 수 `gray/800` + `/최대` `gray/300`. 우측 정렬            |
+| 에러 메시지     | `WarningCircle` 14px `red/300` + `label` `red/400`, gap 2px              |
+| 조건 체크리스트 | `CheckCircle` 14px + `label`, 항목 간 gap 6px / 아이콘↔텍스트 gap 2px   |
+| 글자 수 카운터  | `label`. 현재 수 `gray/800` + `/최대` `gray/300`. 우측 정렬              |
 
 카운터는 같은 행의 **오른쪽 끝**에 붙습니다 — 에러 메시지가 있으면 그 오른쪽, 없으면 단독으로 우측 정렬입니다. 색은 에러 상태에서도 바뀌지 않습니다. 현재는 TextArea만 씁니다 (Figma InputField엔 없음).
+
+메시지 행 타이포는 **`label`(14px)입니다** (DOTOLI-363). 처음 구현 때 `caption`(12px)으로 들어갔는데, InputField · TextArea · SearchInput 세 세트의 Figma 심볼이 전부 `label`이라 맞췄습니다. 에러 문구 · 조건 · 카운터가 한 행에서 같은 타이포를 씁니다.
+
+에러 메시지는 **두 줄 이상이어도 아이콘이 첫 줄에 붙습니다.** Figma `ErrorMessage`가 위쪽 정렬이고 `WarningCircle`을 첫 줄 높이짜리 `IconBox`로 감싸 그 안에서 세로 가운데에 둡니다(2026-11-30 DS 수정, 고객앱 로그인 「인증번호 5회 오입력」 문구에서 아이콘이 두 줄 사이로 내려가던 문제). 코드는 래퍼 높이를 `h-[1lh]`로 둬서 픽셀값 대신 에러 문구의 실제 줄높이를 따라갑니다. 메시지 행도 `items-start`라 TextArea 카운터 역시 첫 줄에 붙습니다. 행 안 타이포가 전부 `label`로 같아 첫 줄 높이가 일치합니다. 에러 문구는 **`\n`으로 줄을 바꿀 수 있습니다** (`whitespace-pre-line`). 고객앱 시안(「인증번호를 5회 틀렸어요.」 다음 줄에 안내)처럼 디자인이 줄바꿈 위치를 정한 문구가 있어서입니다. `errorMessage`를 `ReactNode`로 넓히지 않았습니다. 줄바꿈 하나 때문에 타입을 넓힐 이유가 없고, 세 컴포넌트가 `!!errorMessage`로 에러 상태를 가르는 구조도 그대로 둘 수 있습니다. 정렬 클래스는 공통 `INPUT_MESSAGE_BODY_STYLE`에서 빼고 에러(`items-start`)와 체크리스트(`items-center`) 상수에 각각 둬서, 같은 요소에 두 정렬이 겹치지 않게 했습니다.
 
 체크리스트는 **아이콘과 텍스트 색이 다릅니다** — 충족 아이콘 `blue/400` · 텍스트 `blue/600`, 미충족 아이콘 `gray/400` · 텍스트 `gray/600`. 아이콘 색은 심볼 SVG에서 직접 뽑았습니다.
 
@@ -253,7 +257,7 @@ Figma: [SearchInput 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/
 | padding        | `px-[18px]`                                                              |
 | gap            | 8 → `gap-[8px]`                                                          |
 | 텍스트         | `body-lg-semibold` — placeholder `gray/300` · 값 `gray/800`              |
-| 박스 ↔ 메시지 | gap 6px. `error`만 300 × 72 = 48 + 6 + 18                                |
+| 박스 ↔ 메시지 | gap 6px. `error` 심볼은 높이 72 고정이지만 문구가 `label`(20.3)이라 렌더는 48 + 6 + 20.3 |
 
 | 상태      | 테두리         | 트레일링    |
 | --------- | -------------- | ----------- |
