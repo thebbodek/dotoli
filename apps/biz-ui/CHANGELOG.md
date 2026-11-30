@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.81
+
+### Patch Changes
+
+- 73a3fda: DOTOLI-364 biz-ui > OrderDateInfo 날짜 보조 라벨 추가
+
 ## 0.0.80
 
 ### Patch Changes
