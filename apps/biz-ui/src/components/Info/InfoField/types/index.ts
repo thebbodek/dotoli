@@ -1,13 +1,25 @@
 import { HTMLAttributes } from 'react';
 
-import { INFO_FIELD_LAYOUTS } from '@/components/Info/InfoField/constants';
+import {
+  INFO_FIELD_LAYOUTS,
+  INFO_FIELD_SIZES,
+} from '@/components/Info/InfoField/constants';
 import { ColorVariants, TypographyVariants } from '@/variants';
 
 export type InfoFieldLayout =
   (typeof INFO_FIELD_LAYOUTS)[keyof typeof INFO_FIELD_LAYOUTS];
 
+export type InfoFieldSize =
+  (typeof INFO_FIELD_SIZES)[keyof typeof INFO_FIELD_SIZES];
+
 export interface InfoFieldLayoutStyles {
   CONTAINER: string;
+  VALUE: string;
+}
+
+export interface InfoFieldSizeStyles {
+  CONTAINER: string;
+  LABEL_VARIANT: TypographyVariants;
   VALUE_VARIANT: TypographyVariants;
 }
 
@@ -21,4 +33,6 @@ export interface InfoFieldProps
   label: string;
   value: string;
   layout?: InfoFieldLayout;
+  size?: InfoFieldSize;
+  labelWidth?: number;
 }

@@ -1,6 +1,7 @@
 import {
   Flex,
   INFO_FIELD_LAYOUTS,
+  INFO_FIELD_SIZES,
   InfoField,
   Typography,
 } from '@bbodek/biz-ui';
@@ -10,6 +11,9 @@ import { generateArgTypeSummary } from '@/utils/generateArgTypeSummary';
 
 // horizontal은 justify-between이라 폭이 있어야 배치가 보인다. 문서 프레임 값을 쓴다
 const DOCUMENT_FRAME_WIDTH = 'w-[304px]';
+
+// 최소 폭이라 라벨이 더 길면 늘어난다. 긴 값이 라벨 폭 + 16px 뒤 영역에서 줄바꿈되는지 본다
+const LABEL_WIDTH = 80;
 
 const meta = {
   title: 'core/biz-ui/Info/InfoField',
@@ -23,6 +27,10 @@ const meta = {
       control: 'text',
       type: { name: 'string', required: true },
     },
+    labelWidth: {
+      control: 'number',
+      table: { type: { summary: 'number (px)' } },
+    },
     layout: {
       control: 'inline-radio',
       options: Object.values(INFO_FIELD_LAYOUTS),
@@ -31,6 +39,18 @@ const meta = {
         type: {
           summary: generateArgTypeSummary({
             options: Object.values(INFO_FIELD_LAYOUTS),
+          }),
+        },
+      },
+    },
+    size: {
+      control: 'inline-radio',
+      options: Object.values(INFO_FIELD_SIZES),
+      table: {
+        defaultValue: { summary: INFO_FIELD_SIZES.MD },
+        type: {
+          summary: generateArgTypeSummary({
+            options: Object.values(INFO_FIELD_SIZES),
           }),
         },
       },
@@ -76,6 +96,35 @@ export const Layouts: Story = {
   ),
 };
 
+// 행 = layout, 열 = size. sm은 패키지 행이 많은 고정주문 카드처럼 줄 수가 많은 곳에 쓴다
+export const Sizes: Story = {
+  parameters: { controls: { disable: true }, layout: 'padded' },
+  render: ({ label, value }) => (
+    <Flex direction='column' gap='24'>
+      {Object.values(INFO_FIELD_LAYOUTS).map((layout) =>
+        Object.values(INFO_FIELD_SIZES).map((size) => (
+          <Flex
+            align={{ items: 'start' }}
+            direction='column'
+            gap='8'
+            key={`${layout}-${size}`}
+          >
+            <Typography color='gray-500' variant='caption'>
+              {`${layout} · ${size}`}
+            </Typography>
+            <InfoField
+              label={label}
+              layout={layout}
+              size={size}
+              value={value}
+            />
+          </Flex>
+        )),
+      )}
+    </Flex>
+  ),
+};
+
 // 폭을 넘겨도 컨테이너를 벗어나지 않는다. 높이가 고정이 아니라 행이 늘어날 뿐이다
 export const LongText: Story = {
   parameters: { controls: { disable: true }, layout: 'padded' },
@@ -98,6 +147,25 @@ export const LongText: Story = {
           />
         </Flex>
       ))}
+    </Flex>
+  ),
+};
+
+export const LabelWidth: Story = {
+  parameters: { controls: { disable: true }, layout: 'padded' },
+  render: () => (
+    <Flex direction='column' gap='8'>
+      <InfoField
+        label='사유'
+        labelWidth={LABEL_WIDTH}
+        value='겨울방학과 급식실 리모델링 공사로 운영을 잠시 멈춰서 주문을 일단 중지했어요'
+      />
+      <InfoField
+        label='중지 기간'
+        labelWidth={LABEL_WIDTH}
+        value='2026.12.22 ~ 2027.02.28 (방학과 공사 기간 동안)'
+      />
+      <InfoField label='등록일' labelWidth={LABEL_WIDTH} value='2026.12.01' />
     </Flex>
   ),
 };

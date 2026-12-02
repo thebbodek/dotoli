@@ -10,7 +10,7 @@ Figma: [Info 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design
 
 | 컴포넌트     | 티켓       | 설명                                                       |
 | ------------ | ---------- | ---------------------------------------------------------- |
-| `InfoField`  | DOTOLI-236 | `layout` 2종. 라벨 + 값 2요소. 상태 축 없음                |
+| `InfoField`  | DOTOLI-236 | `layout` 2종 × `size` 2종. 라벨 + 값 2요소. 상태 축 없음                |
 | `InfoItem`   | DOTOLI-237 | `theme` 2종. 인포 아이콘 + 안내 문구                       |
 | `InfoBanner` | DOTOLI-260 | `theme` 5종 × `isSticky`. 배경·테두리가 있는 안내 배너      |
 
@@ -26,7 +26,7 @@ Figma: [Info 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design
 
 ## InfoField
 
-Figma: 컴포넌트 세트 `132:471`. 심볼은 `132:468`(horizontal, 304×27) · `132:469`(vertical, 292×54)입니다.
+Figma: 컴포넌트 세트 `132:471`. 심볼은 `132:468`(horizontal · md, 304×27) · `132:469`(vertical · md, 292×54) · `1456:194`(horizontal · sm, 304×20) · `1456:198`(vertical · sm)입니다.
 
 라벨과 값 2요소를 그리는 표시 전용 컴포넌트입니다. 상태 축이 없어 `<div>` + `Typography` 2개로 렌더합니다.
 
@@ -35,18 +35,28 @@ Figma: 컴포넌트 세트 `132:471`. 심볼은 `132:468`(horizontal, 304×27) �
 | 축       | 값                        |
 | -------- | ------------------------- |
 | `layout` | `horizontal` · `vertical` |
+| `size`   | `md` · `sm`               |
 
-기본값은 Figma 세트의 첫 심볼을 따라 `horizontal`입니다.
+기본값은 Figma 세트의 첫 심볼을 따라 `horizontal` · `md`입니다. `size` 값 이름은 `CtaButton` · `IconCircle`과 같은 `md`/`sm` 표기입니다.
 
 ### 실측 스펙
 
 | 항목      | `horizontal`                  | `vertical`                 |
 | --------- | ----------------------------- | -------------------------- |
-| 레이아웃  | `flex-h-stack` · `justify-between` | `flex-v-stack` · gap 2px |
+| 레이아웃  | `flex-h-stack` · `justify-between` · gap 16px | `flex-v-stack` · gap 2px |
 | padding   | `py-[2px]`                    | 없음                       |
 | 라벨      | `body` · `gray/600`           | `body` · `gray/600`        |
 | 값        | `body-semibold` · `gray/700`  | **`heading-4`** · `gray/700` |
 | 높이      | 27.2 (2 + 23.2 + 2)           | 54.2 (23.2 + 2 + 29)       |
+
+위 표는 `md`입니다. `sm`은 레이아웃 · 색이 같고 타이포와 여백만 한 단계씩 줄입니다.
+
+| 항목    | `horizontal` · `sm`              | `vertical` · `sm`               |
+| ------- | -------------------------------- | ------------------------------- |
+| padding | 없음                             | 없음                            |
+| 라벨    | `label` · `gray/600`             | `label` · `gray/600`            |
+| 값      | `label-semibold` · `gray/700`    | `body-semibold` · `gray/700`    |
+| 높이    | 20.3                             | 45.5 (20.3 + 2 + 23.2)          |
 
 **두 레이아웃의 실질적인 차이는 값의 타이포입니다** — 라벨은 양쪽 다 `body`/`gray/600`으로 같고, 값만 16px SemiBold(`body-semibold`)에서 20px SemiBold(`heading-4`)로 커집니다.
 
@@ -60,7 +70,7 @@ Storybook 렌더의 계산값으로 두 레이아웃을 대조했고 박스·pad
 
 - **`heading-4`의 letter-spacing은 토큰 값(`-0.01em`)이 맞습니다.** Figma codegen이 이 심볼에서 `tracking-[-1px]`을 내보내는데, 변수 원값 `-1`을 %가 아니라 px로 찍은 것입니다. **바인딩 변수로 확인했습니다** — heading 전 계열이 `letterSpacing/neg1`(= `-1`)을 공유하고, 렌더값이 폰트 크기의 정확히 1%입니다(20px → `-0.2px`). 이 레포는 설명 텍스트가 아니라 **변수/렌더를 따르는 것이 원칙**인데(→ [frontend.md](../frontend.md) 「특이사항」), 변수 쪽이 토큰과 같으므로 원칙대로 토큰을 건드리지 않았습니다. 같은 확인 과정에서 `heading-1`은 반대로 **변수가 34px이라 토큰(36px)을 고쳤습니다** — 근거가 페이지 설명이 아니라 변수라서 방향이 갈린 것입니다.
 - **`layout`을 union 2종으로 받습니다.** 값 유무로 파생시킬 수 없습니다 — 라벨·값이 양쪽 레이아웃에 똑같이 있고 배치만 다릅니다. `Divider`의 `type`과 같은 이유입니다.
-- **Figma의 중간 래퍼 2개를 생략했습니다.** horizontal 라벨을 감싼 `94:325`와 vertical 값을 감싼 `94:876`은 레이아웃에 아무것도 더하지 않습니다(각각 hug 래퍼, `w-full` 래퍼). 값 텍스트의 `flex-[1_0_0]`도 그 래퍼가 있어야 의미가 있어 같이 걷어냈습니다. **같이 딸려 있던 `min-w-px`는 래퍼와 무관한 축소 가드라 걷어내면 안 되는 것이었고, 아래 항목에서 되살렸습니다.**
+- **vertical 값을 감싼 Figma 래퍼 `94:876`은 생략했습니다.** `w-full` 래퍼라 레이아웃에 아무것도 더하지 않습니다. horizontal 라벨을 감싼 `94:325`(「라벨 영역」)는 처음에 같이 생략했다가, 아래 `labelWidth` 때문에 `span`으로 되살렸습니다. 값 텍스트의 `flex-[1_0_0]`도 그 래퍼가 있어야 의미가 있어 같이 걷어냈습니다. **같이 딸려 있던 `min-w-px`는 래퍼와 무관한 축소 가드라 걷어내면 안 되는 것이었고, 아래 항목에서 되살렸습니다.**
 - **`whitespace-nowrap`·`truncate`를 넣지 않고 줄바꿈되게 뒀습니다.** Figma 심볼에는 nowrap이 있지만 hug 표현입니다. **높이가 고정이 아니라서** 문구가 길면 행이 늘어날 뿐 무너지지 않습니다. `Divider`의 `text`를 말줄임으로 막은 것과 갈리는데, 거기는 `h-[20px]` 고정이라 줄바꿈이 곧 레이아웃 붕괴였습니다. `QuantityStepper` 상품명과 같은 판단입니다.
 - **값에 `min-w-0 break-all`을 겁니다** (`INFO_FIELD_VALUE_STYLE`). 줄바꿈에 맡기는 것만으로는 **끊길 곳이 없는 문자열**(이메일 · URL · 공백도 하이픈도 없는 주문번호)에서 컨테이너를 벗어납니다. 폭 304px에 그런 45자 문자열을 넣어 실측한 값입니다.
 
@@ -74,6 +84,11 @@ Storybook 렌더의 계산값으로 두 레이아웃을 대조했고 박스·pad
   **`break-words`(`overflow-wrap: break-word`)는 후보에서 빠집니다 — 이 빌드에 클래스 자체가 없습니다.** 소스 어디에서도 쓰지 않아 Tailwind가 생성하지 않았고, 런타임에 붙여도 `overflow-wrap: normal`입니다(DOTOLI-237에서 확인). 쓰려면 소스에 리터럴로 넣어 생성시켜야 합니다.
 
   `min-w-0`은 horizontal에서만 필요합니다(행 플렉스라 `min-width: auto`가 축소를 막음). vertical에는 영향이 없지만 두 레이아웃이 같은 값 스타일을 쓰도록 한 문자열로 둡니다.
+- **horizontal은 라벨과 값 사이에 최소 간격 16px(`gap-[16px]`)을 둡니다.** 처음에는 간격 0이었습니다. 짧은 값은 `justify-between`으로 오른쪽 끝에 밀려 티가 안 났지만, 두 줄 넘는 값(주문 중지 사유)은 라벨 바로 옆에 붙어서 시작했습니다. 간격은 `justify-between`과 같이 동작합니다. 짧은 값은 지금처럼 오른쪽 끝에 붙고, 긴 값만 라벨에서 16px 떨어진 자리부터 줄바꿈됩니다. 8px(biz-ui의 다른 `justify-between` 행 관례)도 후보였는데, 두 줄 문장 옆에서는 여전히 붙어 보여 16을 골랐습니다. Figma 세트도 같은 값(변수 `16`)입니다.
+- **horizontal 값은 오른쪽 정렬(`text-right`)입니다.** 줄바꿈된 긴 값도 각 줄을 오른쪽 끝에 맞춥니다. 짧은 값이 `justify-between`으로 오른쪽 끝에 붙으므로, 긴 값만 왼쪽에 맞추면 한 목록 안에서 값의 기준선이 둘로 갈립니다. Figma 세트 값 텍스트(`94:327`)도 RIGHT입니다. vertical은 값이 라벨 아래에 오므로 왼쪽 그대로이고, 그래서 정렬은 공통 `INFO_FIELD_VALUE_STYLE`이 아니라 레이아웃별 `VALUE`에 둡니다.
+- **라벨은 줄어들지 않습니다(`shrink-0`).** 값이 길면 라벨까지 같이 눌려 한 글자씩 줄바꿈될 수 있었습니다. 둘 다 길 때는 라벨을 지키고 값이 줄바꿈됩니다. 대신 라벨이 컨테이너보다 길면 넘치는데, 실제 라벨은 2~5자라 감수합니다.
+- **`size=sm`을 추가했습니다.** 주문 관리 변경 이력 카드를 전부 가로형 InfoField로 통일했는데, 고정주문 카드는 패키지 행만 24개라 `md`로는 너무 길었습니다. 글씨를 14px로 내리고 가로형의 `py-[2px]`를 없애 행 높이를 27에서 20으로 줄였습니다. 세로형 `sm`은 지금 쓰는 곳이 없지만 축을 두 레이아웃에 다 두려고 같이 만들었고, 값은 `heading-4` 20에서 `body-semibold` 16으로 한 단계 내렸습니다. 스타일은 레이아웃만 따르는 것(`INFO_FIELD_LAYOUT_STYLES`: 배치 · 값 정렬)과 레이아웃 × 크기를 따르는 것(`INFO_FIELD_SIZE_STYLES`: 여백 · 라벨/값 타이포)으로 나눴습니다.
+- **`labelWidth`는 숫자(px)를 받아 라벨 래퍼 `span`에 `style={{ minWidth }}`로 넣습니다.** 여러 행의 값 시작선을 맞출 때 씁니다. 최소 폭이라 라벨이 더 길면 그만큼 늘어납니다. 처음에는 `'min-w-[80px]'` 같은 Tailwind 클래스 문자열을 받았는데, Tailwind는 소스에 적힌 클래스만 CSS로 만들어서 쓰는 쪽이 아무 값이나 넣으면 조용히 적용이 안 됐습니다(스토리북 컨트롤에 `w-[10px]`을 넣어도 반응 없음). 값이 화면마다 달라지는 치수라 `TextArea` 높이 · `HeaderBarProgress` 폭처럼 `style`로 넘깁니다. 래퍼의 `shrink-0`은 그대로 둡니다. 빼면 값이 긴 행에서 라벨이 `minWidth`보다 길 때 줄어들어 두 줄로 꺾이고, `labelWidth`가 없을 때는 「사유」가 「사 / 유」로 쪼개집니다(폭 304 실측). 래퍼를 flex로 둔 것은 인라인 `span` 안에 `Typography`를 넣으면 부모 line-height가 줄 높이에 끼어들기 때문입니다. Figma에는 숫자 컴포넌트 속성이 없어서 인스턴스에서 「라벨 영역」 프레임의 min width를 덮어씁니다.
 - **`label`·`value` 둘 다 required입니다.** 라벨-값 쌍이라 한쪽만 있으면 컴포넌트가 성립하지 않습니다. `Badge`의 `label`, `OrderBox` 항목의 `itemName`·`quantity`와 같은 처리입니다.
 - **`<dl>`/`<dt>`/`<dd>`를 쓰지 않고 `<div>` + `Typography`로 갑니다.** internal-ui는 라벨-값 쌍을 description list로 그리고(`Select/Multi/shared/MultiSelectBaseResultPanel.tsx:11` · `Filter/FilterTrigger.tsx:58`), biz-ui `Typography`도 `as='dt'`·`as='dd'`를 이미 받습니다(`TYPOGRAPHY_ELEMENTS`). 그래도 따라가지 않은 이유는 **`<dl>`이 쌍 하나를 감싸는 태그가 아니라 여러 쌍을 담는 "목록" 태그**이기 때문입니다.
 
@@ -97,18 +112,19 @@ Storybook 렌더의 계산값으로 두 레이아웃을 대조했고 박스·pad
 | `label`     | ✅   | —            | 라벨                      |
 | `value`     | ✅   | —            | 값                        |
 | `layout`    |      | `horizontal` | 2종                       |
+| `size`      |      | `md`         | `md` · `sm`               |
+| `labelWidth` |     | —            | 라벨 최소 폭(px). `style`의 `minWidth`로 들어감 |
 | `className` |      | —            | 담는 쪽의 폭·여백 보정용  |
 
 ### 디자인 확인 필요
 
 | 항목                | 내용                                                                                               |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
-| 긴 문구 우선순위    | `horizontal`에서 라벨·값이 둘 다 길면 양쪽 다 줄바꿈됩니다. 어느 쪽을 줄이고 어느 쪽을 지킬지 미정 |
 | `value`의 타입      | 현재 문자열 전용입니다. 뱃지·링크 같은 요소가 값 자리에 들어갈 계획이 있는지                       |
 
 ### Storybook
 
-`apps/storybook/src/stories/biz-ui/InfoField.stories.tsx`, `meta.title`은 `core/biz-ui/Info/InfoField`. 스토리 3종 (`Default` · `Layouts` · `LongText`). 실제 폭이 fill이라 데코레이터로 문서 프레임과 같은 `w-[304px]`을 걸어 `horizontal`의 `justify-between` 배치를 봅니다. `LongText`는 긴 값이 행 높이로 흡수되는 것을 확인하는 용도이고 한글 문구만 깝니다. **끊길 곳 없는 문자열(이메일 · URL)은 스토리에 두지 않습니다** — 그 방어는 `break-all`이 맡고 위 「결정」에 실측이 남아 있는데, 스토리에 넣으려면 이메일 형태의 더미 값을 화면에 노출해야 해서 뺐습니다. **한글은 글자마다 줄바꿈 기회가 있어 가드가 있으나 없으나 통과하므로, 이 스토리로는 `break-all`이 검증되지 않는다는 점만 유의합니다.**
+`apps/storybook/src/stories/biz-ui/InfoField.stories.tsx`, `meta.title`은 `core/biz-ui/Info/InfoField`. 스토리 5종 (`Default` · `Layouts` · `Sizes` · `LongText` · `LabelWidth`). 실제 폭이 fill이라 데코레이터로 문서 프레임과 같은 `w-[304px]`을 걸어 `horizontal`의 `justify-between` 배치를 봅니다. `LongText`는 긴 값이 행 높이로 흡수되는 것을 확인하는 용도이고 한글 문구만 깝니다. **끊길 곳 없는 문자열(이메일 · URL)은 스토리에 두지 않습니다** — 그 방어는 `break-all`이 맡고 위 「결정」에 실측이 남아 있는데, 스토리에 넣으려면 이메일 형태의 더미 값을 화면에 노출해야 해서 뺐습니다. **한글은 글자마다 줄바꿈 기회가 있어 가드가 있으나 없으나 통과하므로, 이 스토리로는 `break-all`이 검증되지 않는다는 점만 유의합니다.** `LabelWidth`는 `labelWidth={80}`으로 길이가 다른 라벨 세 행을 쌓아, 긴 값이 라벨 폭(80) + 16px 뒤 영역 안에서 오른쪽 정렬로 줄바꿈되는지 봅니다.
 
 ---
 
