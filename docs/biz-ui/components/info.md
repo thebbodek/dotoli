@@ -89,6 +89,7 @@ Storybook 렌더의 계산값으로 두 레이아웃을 대조했고 박스·pad
 - **라벨은 줄어들지 않습니다(`shrink-0`).** 값이 길면 라벨까지 같이 눌려 한 글자씩 줄바꿈될 수 있었습니다. 둘 다 길 때는 라벨을 지키고 값이 줄바꿈됩니다. 대신 라벨이 컨테이너보다 길면 넘치는데, 실제 라벨은 2~5자라 감수합니다.
 - **`size=sm`을 추가했습니다.** 주문 관리 변경 이력 카드를 전부 가로형 InfoField로 통일했는데, 고정주문 카드는 패키지 행만 24개라 `md`로는 너무 길었습니다. 글씨를 14px로 내리고 가로형의 `py-[2px]`를 없애 행 높이를 27에서 20으로 줄였습니다. 세로형 `sm`은 지금 쓰는 곳이 없지만 축을 두 레이아웃에 다 두려고 같이 만들었고, 값은 `heading-4` 20에서 `body-semibold` 16으로 한 단계 내렸습니다. 스타일은 레이아웃만 따르는 것(`INFO_FIELD_LAYOUT_STYLES`: 배치 · 값 정렬)과 레이아웃 × 크기를 따르는 것(`INFO_FIELD_SIZE_STYLES`: 여백 · 라벨/값 타이포)으로 나눴습니다.
 - **`labelWidth`는 숫자(px)를 받아 라벨 래퍼 `span`에 `style={{ minWidth }}`로 넣습니다.** 여러 행의 값 시작선을 맞출 때 씁니다. 최소 폭이라 라벨이 더 길면 그만큼 늘어납니다. 처음에는 `'min-w-[80px]'` 같은 Tailwind 클래스 문자열을 받았는데, Tailwind는 소스에 적힌 클래스만 CSS로 만들어서 쓰는 쪽이 아무 값이나 넣으면 조용히 적용이 안 됐습니다(스토리북 컨트롤에 `w-[10px]`을 넣어도 반응 없음). 값이 화면마다 달라지는 치수라 `TextArea` 높이 · `HeaderBarProgress` 폭처럼 `style`로 넘깁니다. 래퍼의 `shrink-0`은 그대로 둡니다. 빼면 값이 긴 행에서 라벨이 `minWidth`보다 길 때 줄어들어 두 줄로 꺾이고, `labelWidth`가 없을 때는 「사유」가 「사 / 유」로 쪼개집니다(폭 304 실측). 래퍼를 flex로 둔 것은 인라인 `span` 안에 `Typography`를 넣으면 부모 line-height가 줄 높이에 끼어들기 때문입니다. Figma에는 숫자 컴포넌트 속성이 없어서 인스턴스에서 「라벨 영역」 프레임의 min width를 덮어씁니다.
+- **`value`는 `ReactNode`입니다 (DOTOLI-366).** 주문 관리 변경 이력 카드(BP-204)가 「5박스 ➔ 4박스」에서 바뀐 뒤 값만 `blue-500`으로 칠합니다. InfoField에는 `theme` 축이 없어 강조 색이 파생될 곳이 없으므로 `Toast`처럼 `[&_strong]:`로 DS가 색을 갖지 않고, 쓰는 쪽이 `Typography`의 `color`로 칠합니다. 안쪽 `Typography`에 `variant`를 주지 않으면 크기·굵기는 바깥 값 타이포를 그대로 따릅니다. 문자열을 넘기던 기존 사용처는 그대로 동작합니다.
 - **`label`·`value` 둘 다 required입니다.** 라벨-값 쌍이라 한쪽만 있으면 컴포넌트가 성립하지 않습니다. `Badge`의 `label`, `OrderBox` 항목의 `itemName`·`quantity`와 같은 처리입니다.
 - **`<dl>`/`<dt>`/`<dd>`를 쓰지 않고 `<div>` + `Typography`로 갑니다.** internal-ui는 라벨-값 쌍을 description list로 그리고(`Select/Multi/shared/MultiSelectBaseResultPanel.tsx:11` · `Filter/FilterTrigger.tsx:58`), biz-ui `Typography`도 `as='dt'`·`as='dd'`를 이미 받습니다(`TYPOGRAPHY_ELEMENTS`). 그래도 따라가지 않은 이유는 **`<dl>`이 쌍 하나를 감싸는 태그가 아니라 여러 쌍을 담는 "목록" 태그**이기 때문입니다.
 
@@ -110,7 +111,7 @@ Storybook 렌더의 계산값으로 두 레이아웃을 대조했고 박스·pad
 | prop        | 필수 | 기본값       | 비고                      |
 | ----------- | ---- | ------------ | ------------------------- |
 | `label`     | ✅   | —            | 라벨                      |
-| `value`     | ✅   | —            | 값                        |
+| `value`     | ✅   | —            | 값. `ReactNode`라 일부만 다른 색으로 칠할 수 있음 |
 | `layout`    |      | `horizontal` | 2종                       |
 | `size`      |      | `md`         | `md` · `sm`               |
 | `labelWidth` |     | —            | 라벨 최소 폭(px). `style`의 `minWidth`로 들어감 |
@@ -120,11 +121,11 @@ Storybook 렌더의 계산값으로 두 레이아웃을 대조했고 박스·pad
 
 | 항목                | 내용                                                                                               |
 | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `value`의 타입      | 현재 문자열 전용입니다. 뱃지·링크 같은 요소가 값 자리에 들어갈 계획이 있는지                       |
+| `value`에 들어갈 요소 | DOTOLI-366에서 `ReactNode`로 넓혔지만 지금 쓰임은 글자 일부 강조뿐입니다. 뱃지·링크 같은 요소가 값 자리에 들어갈 계획이 있는지 |
 
 ### Storybook
 
-`apps/storybook/src/stories/biz-ui/InfoField.stories.tsx`, `meta.title`은 `core/biz-ui/Info/InfoField`. 스토리 5종 (`Default` · `Layouts` · `Sizes` · `LongText` · `LabelWidth`). 실제 폭이 fill이라 데코레이터로 문서 프레임과 같은 `w-[304px]`을 걸어 `horizontal`의 `justify-between` 배치를 봅니다. `LongText`는 긴 값이 행 높이로 흡수되는 것을 확인하는 용도이고 한글 문구만 깝니다. **끊길 곳 없는 문자열(이메일 · URL)은 스토리에 두지 않습니다** — 그 방어는 `break-all`이 맡고 위 「결정」에 실측이 남아 있는데, 스토리에 넣으려면 이메일 형태의 더미 값을 화면에 노출해야 해서 뺐습니다. **한글은 글자마다 줄바꿈 기회가 있어 가드가 있으나 없으나 통과하므로, 이 스토리로는 `break-all`이 검증되지 않는다는 점만 유의합니다.** `LabelWidth`는 `labelWidth={80}`으로 길이가 다른 라벨 세 행을 쌓아, 긴 값이 라벨 폭(80) + 16px 뒤 영역 안에서 오른쪽 정렬로 줄바꿈되는지 봅니다.
+`apps/storybook/src/stories/biz-ui/InfoField.stories.tsx`, `meta.title`은 `core/biz-ui/Info/InfoField`. 스토리 6종 (`Default` · `Layouts` · `Sizes` · `LongText` · `LabelWidth` · `WithHighlightedValue`). 실제 폭이 fill이라 데코레이터로 문서 프레임과 같은 `w-[304px]`을 걸어 `horizontal`의 `justify-between` 배치를 봅니다. `LongText`는 긴 값이 행 높이로 흡수되는 것을 확인하는 용도이고 한글 문구만 깝니다. **끊길 곳 없는 문자열(이메일 · URL)은 스토리에 두지 않습니다** — 그 방어는 `break-all`이 맡고 위 「결정」에 실측이 남아 있는데, 스토리에 넣으려면 이메일 형태의 더미 값을 화면에 노출해야 해서 뺐습니다. **한글은 글자마다 줄바꿈 기회가 있어 가드가 있으나 없으나 통과하므로, 이 스토리로는 `break-all`이 검증되지 않는다는 점만 유의합니다.** `LabelWidth`는 `labelWidth={80}`으로 길이가 다른 라벨 세 행을 쌓아, 긴 값이 라벨 폭(80) + 16px 뒤 영역 안에서 오른쪽 정렬로 줄바꿈되는지 봅니다. `WithHighlightedValue`는 `sm` 가로형 `value`에 노드를 넘겨 「5박스 ➔ 4박스」의 「4박스」만 `blue-500`으로 칠한 예입니다. 강조 색은 쓰는 쪽이 정합니다.
 
 ---
 

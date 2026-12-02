@@ -1,4 +1,4 @@
-import { HTMLAttributes } from 'react';
+import { HTMLAttributes, ReactNode } from 'react';
 
 import {
   INFO_FIELD_LAYOUTS,
@@ -31,7 +31,7 @@ export interface InfoFieldColors {
 export interface InfoFieldProps
   extends Pick<HTMLAttributes<HTMLDivElement>, 'className'> {
   label: string;
-  value: string;
+  value: ReactNode;
   layout?: InfoFieldLayout;
   size?: InfoFieldSize;
   labelWidth?: number;

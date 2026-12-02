@@ -1,4 +1,5 @@
 import {
+  COLOR_VARIANTS,
   Flex,
   INFO_FIELD_LAYOUTS,
   INFO_FIELD_SIZES,
@@ -15,6 +16,12 @@ const DOCUMENT_FRAME_WIDTH = 'w-[304px]';
 // 최소 폭이라 라벨이 더 길면 늘어난다. 긴 값이 라벨 폭 + 16px 뒤 영역에서 줄바꿈되는지 본다
 const LABEL_WIDTH = 80;
 
+const HIGHLIGHTED_VALUE = (
+  <>
+    5박스 ➔ <Typography color={COLOR_VARIANTS.BLUE_500}>4박스</Typography>
+  </>
+);
+
 const meta = {
   title: 'core/biz-ui/Info/InfoField',
   component: InfoField,
@@ -26,6 +33,7 @@ const meta = {
     value: {
       control: 'text',
       type: { name: 'string', required: true },
+      table: { type: { summary: 'ReactNode' } },
     },
     labelWidth: {
       control: 'number',
@@ -168,4 +176,14 @@ export const LabelWidth: Story = {
       <InfoField label='등록일' labelWidth={LABEL_WIDTH} value='2026.12.01' />
     </Flex>
   ),
+};
+
+// value 는 ReactNode 라 부분 강조 색은 쓰는 쪽이 정한다
+export const WithHighlightedValue: Story = {
+  args: {
+    label: '우유',
+    size: INFO_FIELD_SIZES.SM,
+    value: HIGHLIGHTED_VALUE,
+  },
+  parameters: { controls: { disable: true }, layout: 'padded' },
 };
