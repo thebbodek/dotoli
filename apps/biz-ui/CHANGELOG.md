@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.83
+
+### Patch Changes
+
+- d886a89: DOTOLI-366 biz-ui > InfoField > value ReactNode 지원
+
 ## 0.0.82
 
 ### Patch Changes
