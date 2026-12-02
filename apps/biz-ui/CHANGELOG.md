@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.82
+
+### Patch Changes
+
+- e297791: DOTOLI-365 biz-ui > InfoField > size · labelWidth 추가
+
 ## 0.0.81
 
 ### Patch Changes
