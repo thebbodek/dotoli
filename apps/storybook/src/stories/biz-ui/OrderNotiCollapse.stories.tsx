@@ -1,6 +1,6 @@
 import {
   Flex,
-  ORDER_NOTI_COLLAPSE_TYPES,
+  ORDER_NOTI_COLLAPSE_THEMES,
   OrderNotiCollapse,
   OrderNotiCollapseProps,
 } from '@bbodek/biz-ui';
@@ -11,11 +11,29 @@ import { generateArgTypeSummary } from '@/utils/generateArgTypeSummary';
 
 const SCREEN_WIDTH = 'w-[380px]';
 
+const LABEL = '주문 중지 · 수정';
+
 const REGISTERED_AT_LABEL = '2026-00-00 16:30 등록';
 
 const REGISTRANT = '뽀득';
 
+const LONG_LABEL = '고정주문 · 종료일 변경 · 매우 긴 세부 유형이 붙는 경우';
+
 const LONG_REGISTRANT = '김뽀득 매니저';
+
+const EXAMPLE_HEADERS: Pick<OrderNotiCollapseProps, 'label' | 'theme'>[] = [
+  { label: '주간주문', theme: ORDER_NOTI_COLLAPSE_THEMES.PRIMARY },
+  { label: '고정주문', theme: ORDER_NOTI_COLLAPSE_THEMES.PRIMARY },
+  {
+    label: '고정주문 · 종료일 변경',
+    theme: ORDER_NOTI_COLLAPSE_THEMES.PRIMARY,
+  },
+  { label: '고정주문 · 예정 취소', theme: ORDER_NOTI_COLLAPSE_THEMES.PRIMARY },
+  { label: '주문 수정', theme: ORDER_NOTI_COLLAPSE_THEMES.YELLOW },
+  { label: '주문 중지', theme: ORDER_NOTI_COLLAPSE_THEMES.RED },
+  { label: '주문 중지 · 수정', theme: ORDER_NOTI_COLLAPSE_THEMES.RED },
+  { label: '주문 중지 · 취소', theme: ORDER_NOTI_COLLAPSE_THEMES.RED },
+];
 
 const withScreenWidth: Decorator = (Story) => (
   <div className={SCREEN_WIDTH}>
@@ -28,14 +46,18 @@ const meta = {
   component: OrderNotiCollapse,
   decorators: [withScreenWidth],
   argTypes: {
-    type: {
+    label: {
+      control: 'text',
+      type: { name: 'string', required: true },
+    },
+    theme: {
       control: 'inline-radio',
-      options: Object.values(ORDER_NOTI_COLLAPSE_TYPES),
+      options: Object.values(ORDER_NOTI_COLLAPSE_THEMES),
       type: { name: 'string', required: true },
       table: {
         type: {
           summary: generateArgTypeSummary({
-            options: Object.values(ORDER_NOTI_COLLAPSE_TYPES),
+            options: Object.values(ORDER_NOTI_COLLAPSE_THEMES),
           }),
         },
       },
@@ -56,7 +78,8 @@ const meta = {
     onClick: { action: 'click' },
   },
   args: {
-    type: ORDER_NOTI_COLLAPSE_TYPES.ORDER_STOP,
+    label: LABEL,
+    theme: ORDER_NOTI_COLLAPSE_THEMES.RED,
     registeredAtLabel: REGISTERED_AT_LABEL,
     registrant: REGISTRANT,
     isOpen: false,
@@ -69,17 +92,18 @@ type Story = StoryObj<OrderNotiCollapseProps>;
 
 export const Default: Story = {};
 
-export const Types: Story = {
+export const Themes: Story = {
   parameters: { controls: { disable: true } },
   render: ({ registeredAtLabel, registrant, isOpen, onClick }) => (
     <Flex direction='column'>
-      {Object.values(ORDER_NOTI_COLLAPSE_TYPES).map((type) => (
+      {EXAMPLE_HEADERS.map(({ label, theme }) => (
         <OrderNotiCollapse
           isOpen={isOpen}
-          key={type}
+          key={label}
+          label={label}
           registeredAtLabel={registeredAtLabel}
           registrant={registrant}
-          type={type}
+          theme={theme}
           onClick={onClick}
         />
       ))}
@@ -89,15 +113,16 @@ export const Types: Story = {
 
 export const Interactive: Story = {
   parameters: { controls: { disable: true } },
-  render: ({ type, registeredAtLabel, registrant }) => {
+  render: ({ label, theme, registeredAtLabel, registrant }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
       <OrderNotiCollapse
         isOpen={isOpen}
+        label={label}
         registeredAtLabel={registeredAtLabel}
         registrant={registrant}
-        type={type}
+        theme={theme}
         onClick={() => setIsOpen(!isOpen)}
       />
     );
@@ -106,12 +131,13 @@ export const Interactive: Story = {
 
 export const LongText: Story = {
   parameters: { controls: { disable: true } },
-  render: ({ type, isOpen, onClick }) => (
+  render: ({ theme, isOpen, onClick }) => (
     <OrderNotiCollapse
       isOpen={isOpen}
+      label={LONG_LABEL}
       registeredAtLabel='2026-00-00 16:30 등록 · 매우 긴 부가 설명이 붙는 경우'
       registrant={LONG_REGISTRANT}
-      type={type}
+      theme={theme}
       onClick={onClick}
     />
   ),

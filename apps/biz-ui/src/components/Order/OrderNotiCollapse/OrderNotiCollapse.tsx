@@ -8,7 +8,6 @@ import {
   ORDER_NOTI_COLLAPSE_HEADING_STYLE,
   ORDER_NOTI_COLLAPSE_ICON_KEY,
   ORDER_NOTI_COLLAPSE_ICON_WEIGHT,
-  ORDER_NOTI_COLLAPSE_LABELS,
   ORDER_NOTI_COLLAPSE_OPEN_CARET_STYLE,
   ORDER_NOTI_COLLAPSE_STYLES,
   ORDER_NOTI_COLLAPSE_TEXT_STYLE,
@@ -19,7 +18,8 @@ import { Typography } from '@/components/Typography';
 import { COLOR_VARIANTS, TYPOGRAPHY_VARIANTS } from '@/variants';
 
 const OrderNotiCollapse = ({
-  type,
+  label,
+  theme,
   registeredAtLabel,
   registrant,
   isOpen,
@@ -28,7 +28,7 @@ const OrderNotiCollapse = ({
   ref,
   'aria-controls': ariaControls,
 }: OrderNotiCollapseProps) => {
-  const { CONTAINER, LABEL } = ORDER_NOTI_COLLAPSE_STYLES[type];
+  const { CONTAINER, LABEL } = ORDER_NOTI_COLLAPSE_STYLES[theme];
 
   return (
     <button
@@ -45,7 +45,7 @@ const OrderNotiCollapse = ({
           color={LABEL}
           variant={TYPOGRAPHY_VARIANTS.LABEL_BOLD}
         >
-          {ORDER_NOTI_COLLAPSE_LABELS[type]}
+          {label}
         </Typography>
         <Typography
           className={ORDER_NOTI_COLLAPSE_TEXT_STYLE}

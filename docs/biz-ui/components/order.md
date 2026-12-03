@@ -14,7 +14,7 @@ Figma: [Order 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 | `OrderDateInfo`   | DOTOLI-231 · 336 · 350 · 356 · 364 | 날짜 제목 + 설명 글자 묶음. `theme` × `size` × `dayType`. 356에서 한 줄 날짜 행(버튼 · 배지 포함)을 교체, 364에서 제목 옆 보조 라벨 `note` 추가 |
 | `QuantityStepper` | DOTOLI-232 | 상품 + 수량 증감 + 총계. Order 계열 첫 상호작용 컴포넌트    |
 | `OrderInputCard`  | DOTOLI-233 · 346 · 357 | `orderStatus` 3종(`unset` · `zero` · `ordered`) × `isLocked` × `dayType`. 357에서 상태 이름을 바꾸고 마감을 `isLocked`로 분리 |
-| `OrderNotiCollapse` | DOTOLI-264 | `type` 4종 × `isOpen`. **헤더만** 그리고 접히는 내용은 소비 앱이 형제로 둠 |
+| `OrderNotiCollapse` | DOTOLI-264 · 368 | `theme` 3종 × `isOpen`, 라벨은 소비자가 넘김. **헤더만** 그리고 접히는 내용은 소비 앱이 형제로 둠. 368에서 `type`을 `label` · `theme`으로 나눔 |
 
 `OrderNotiCollapse`만 Order 섹션 밖([`205:4063`](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-system--BIZpartner?node-id=205-4063&m=dev))에 있습니다.
 
@@ -401,41 +401,50 @@ Figma 심볼은 9개(`type` 3 × `isOpen` 2 × `useDetail` 2 중 `isOpen=false·
 
 | 축       | 값                                                          |
 | -------- | ----------------------------------------------------------- |
-| `type`   | `orderStop` · `orderEdit` · `fixedOrder` · `weeklyOrder`     |
+| `theme`  | `primary` · `yellow` · `red`                                 |
 | `isOpen` | `false` · `true` — caret 방향만                              |
+
+Figma 세트의 `type`(`orderStop` · `orderEdit` · `fixedOrder`)은 코드에서 `theme`과 `label`로 나뉘어 있습니다. 아래 「결정」.
 
 ### 실측 스펙
 
 | 항목        | 값                                                    |
 | ----------- | ------------------------------------------------------ |
-| 높이        | 62 → `h-[62px]` 고정 (아래 「결정」)                    |
+| 높이        | 62 → `min-h-[62px]`. 텍스트가 길면 줄 수만큼 늘어남 (아래 「결정」) |
 | 폭          | 심볼 380이지만 **fill** → `w-full`                      |
 | 구분선      | **상단** 1px `gray/100` — `border-t`                    |
-| padding     | 좌우 20 → `px-[20px]`. 상하 12는 높이로 대체            |
+| padding     | 좌우 20 → `px-[20px]`. 상하 `py-[10px]` (아래 「결정」)  |
 | 배치        | `justify-between`                                       |
-| 유형명      | `label-bold` · `type`별 색                              |
-| 등록일시    | `label` · `gray/600`                                    |
+| 유형명      | `label-bold` · `theme`별 색 · 길면 줄바꿈(`break-keep`) |
+| 등록일시    | `label` · `gray/600` · 길면 줄바꿈(`break-keep`)        |
 | 등록자      | `label` · `gray/600` · caret과 `gap-[4px]`              |
 | caret       | 24px 박스 안 16px · weight `fill` · `gray/400`           |
 
 **구분선이 `border-b`가 아니라 `border-t`입니다.** 카드가 세로로 붙어 쌓이는 형태라 헤더 위쪽에 선이 그어집니다.
 
-| `type`        | 배경        | 유형명 색   | 문구      |
-| ------------- | ----------- | ----------- | --------- |
-| `orderStop`   | `red/50`    | `red/700`   | 주문 중지 |
-| `orderEdit`   | `yellow/50` | `yellow/700`| 주문 수정 |
-| `fixedOrder`  | **`gray/50`** | `blue/700`| 고정주문  |
-| `weeklyOrder` | **`gray/50`** | `blue/700`| 주간주문  |
+| `theme`   | 배경          | 유형명 색    | Figma `type`  |
+| --------- | ------------- | ------------ | ------------- |
+| `red`     | `red/50`      | `red/700`    | `orderStop`   |
+| `yellow`  | `yellow/50`   | `yellow/700` | `orderEdit`   |
+| `primary` | **`gray/50`** | `blue/700`   | `fixedOrder`  |
+
+고객앱 변경 이력의 라벨 여덟 가지와 테마 짝은 스토리 `Themes`에 있습니다.
 
 바인딩된 hex가 기존 토큰과 전부 일치해 **신규 토큰이 없습니다.**
 
 ### 결정
 
-- **`weeklyOrder`는 DS 섹션이 아니라 사용예시에서 왔습니다.** Figma 컴포넌트 세트에는 `type` 3종뿐인데, ORD-301 인스턴스 2개(`1217:12860` · `1217:12899`)가 **「주간주문」**을 렌더하고 기획 패널(`1506:18895`)도 고정주문과 주간주문을 **서로 다른 유형**으로 나열합니다(본문에 담는 내용이 다름).
+- **`type`을 `label` · `theme`으로 나눴습니다 — DOTOLI-368.** 처음에는 `type` 하나가 문구와 색을 함께 정했는데(아래 두 항목), 비즈파트너 고객앱 주문 관리 「변경 이력」 시안(Q3 `495:78` · Q4 `714:2408`)이 헤더 라벨에 「고정주문 · 종료일 변경」 · 「주문 중지 · 취소」 같은 **세부 유형 여덟 가지**를 적습니다. 정책서 검토로 경우의 수가 더 늘 수 있어, 유형을 하나씩 더하지 않고 **문구는 `label`로 받고 색은 `theme`으로 고르게** 했습니다(12/3 사용자 결정).
 
-  렌더를 확대해 보니 **배경 · 유형명 색이 `fixedOrder`와 완전히 같고 문구만 다릅니다.** 값을 지어낸 것이 아니라 디자인 파일에서 읽은 것이라 4번째 타입으로 넣었고, **DS 심볼에 추가해 달라는 요청은 「디자인 확인 필요」에 올렸습니다.** 넣지 않으면 소비 앱이 배포 직후부터 우회해야 합니다.
+  **실제로 다른 색 조합은 셋뿐이라 `theme`도 셋입니다.** `fixedOrder` · `weeklyOrder`가 같은 조합이라 `primary` 하나로 합쳤습니다. 파랑 라벨을 `primary`로 부르는 것은 `Badge` · `InfoBanner` · `IconCircle`과 같은 「토큰 `blue` ↔ API `primary`」 규칙입니다. 배경이 `gray/50`이라 이름과 배경이 안 맞아 보이지만, 이 컴포넌트에서 역할 색은 라벨 쪽입니다.
 
-- **유형명 문구를 DS가 소유합니다.** `type`에 1:1로 묶인 값이라 소비자가 정할 것이 없습니다 — [`CollapseButton`](./button.md)의 `COLLAPSE_BUTTON_LABELS`과 같은 판단입니다. `registeredAtLabel` · `registrant`만 소비자 값입니다.
+  **`type`은 남기지 않고 지웠습니다 — 파괴적 변경입니다.** 덮어쓰기용 prop만 더하면 색을 정하는 길이 둘이 되고, 경우의 수가 늘 때마다 「`type`을 추가할지 덮어쓸지」를 다시 정해야 합니다. 당시 소비처는 고객앱 변경 이력 카드 한 곳(머지 전)이었고 고객앱이 `^0.0.83`(0.0.x 캐럿은 그 버전만)을 써서, 버전을 올리기 전에는 깨지지 않습니다. `ORDER_NOTI_COLLAPSE_TYPES` · `ORDER_NOTI_COLLAPSE_LABELS` · `OrderNotiCollapseType`이 함께 빠졌고, `OrderNotiCollapseTypeStyles`는 `OrderNotiCollapseThemeStyles`로 이름을 바꿨습니다. 스타일 맵 `ORDER_NOTI_COLLAPSE_STYLES`는 키만 `theme`으로 바뀌었습니다(`BADGE_STYLES` · `INFO_BANNER_STYLES`와 같은 이름 형태). `theme`에 기본값을 두지 않은 것은 색을 쓰는 쪽이 매번 정해야 해서입니다.
+
+- ~~**`weeklyOrder`는 DS 섹션이 아니라 사용예시에서 왔습니다.**~~ DOTOLI-368에서 `primary`로 흡수됐습니다(위). 당시 기록은 아래와 같습니다. Figma 컴포넌트 세트에는 `type` 3종뿐인데, ORD-301 인스턴스 2개(`1217:12860` · `1217:12899`)가 **「주간주문」**을 렌더하고 기획 패널(`1506:18895`)도 고정주문과 주간주문을 **서로 다른 유형**으로 나열합니다(본문에 담는 내용이 다름).
+
+  렌더를 확대해 보니 **배경 · 유형명 색이 `fixedOrder`와 완전히 같고 문구만 다릅니다.** 값을 지어낸 것이 아니라 디자인 파일에서 읽은 것이라 4번째 타입으로 넣었고, DS 심볼에 추가해 달라는 요청을 「디자인 확인 필요」에 올렸었습니다(지금은 `type` 축 행으로 대체). 넣지 않으면 소비 앱이 배포 직후부터 우회해야 합니다.
+
+- ~~**유형명 문구를 DS가 소유합니다.**~~ DOTOLI-368에서 뒤집었습니다(위). 처음 판단은 `type`에 1:1로 묶인 값이라 소비자가 정할 것이 없다는 것이었습니다 — [`CollapseButton`](./button.md)의 `COLLAPSE_BUTTON_LABELS`과 같은 판단. 세부 유형이 생기면서 1:1이 깨졌습니다.
 
 - **Figma의 `badge` prop을 `registrant`로 바꿨습니다.** 담기는 값이 등록자(「뽀득」 또는 계정명)인데 `badge`는 내용을 설명하지 못하고, **같은 패키지의 `Badge` 컴포넌트와 이름이 겹쳐** 읽는 사람을 헷갈리게 합니다. Figma 이름을 그대로 따르는 규칙은 컴포넌트명에 걸리는 것이고, prop 이름은 [`MenuItem`](./menu-item.md)이 `label` · `description`을 새로 붙인 선례가 있습니다.
 
@@ -445,15 +454,17 @@ Figma 심볼은 9개(`type` 3 × `isOpen` 2 × `useDetail` 2 중 `isOpen=false·
 
 - **헤더 전체가 `<button>`이고 caret은 장식입니다.** Figma는 안에 `IconButton` 인스턴스를 넣어 버튼이 중첩되는데, caret에 독립된 동작이 없어 `aria-hidden` `Icon`으로 내렸습니다. `InfoBanner` · `CollapseButton` · `FaqAccordion`과 같은 처리입니다.
 
-- **높이를 고정합니다 — `h-[62px]`, `py-[12px]` 없음.** Figma 두 텍스트가 `mb-[-2px]`로 겹쳐 있는데 [`MenuItem`](./menu-item.md)과 같은 폰트 메트릭 아티팩트라 음수 마진을 옮기지 않았습니다. 패딩으로 쌓으면 `12 + 40.6 + 12 = 64.6`이 되어 Figma 62와 어긋나므로 높이를 고정합니다.
+- **높이는 최소 62이고 유형명이 길면 늘어납니다 — `min-h-[62px] py-[10px]`.** Figma 두 텍스트가 `mb-[-2px]`로 겹쳐 있는데 [`MenuItem`](./menu-item.md)과 같은 폰트 메트릭 아티팩트라 음수 마진을 옮기지 않았습니다. Figma 상하 12를 그대로 쌓으면 `12 + 40.6 + 12 = 64.6`이 되어 62와 어긋나므로, 처음에는 `h-[62px]`로 고정했습니다.
+
+  DOTOLI-368에서 `label`을 소비자가 정하게 되면서 긴 유형명과 등록일시를 말줄임 대신 **줄바꿈**하기로 했습니다(12/3 사용자 결정). 고정 높이로는 두 줄이 넘치므로 최소 높이로 바꾸고 상하 여백을 `py-[10px]`로 줬습니다. 둘 다 한 줄이면 `1 + 10 + 40.6 + 10 = 61.6`이라 최소 높이 62가 그대로 이기고, 한 줄이 늘 때마다 약 20씩 커집니다(스토리북 실측: 유형명만 두 줄 82, 둘 다 두 줄 102).
 
 - **`aria-expanded`를 붙이고 `aria-controls`는 통로로 엽니다.** 접히는 영역이 **소비 앱 것**이라 id를 DS가 알 수 없습니다 — [`CollapseButton`](./button.md)과 같고, 영역을 자기가 가진 [`FaqAccordion`](./faq-accordion.md)이 `useId`로 직접 배선한 것과 갈립니다.
 
-- **행에 `gap-[8px]`을 넣었습니다.** `justify-between`은 **여유 공간이 있을 때만** 두 그룹을 벌리므로, 좌측이 줄어들어 말줄임이 걸리는 순간에는 여유가 0이라 `…`와 등록자가 맞닿습니다. 아래 가드가 실제로 성립하려면 필요한 한 줄입니다 — `NavigationListItem`(`gap-[6px]`) · `FaqAccordion`(`gap-[8px]`)이 같은 이유로 갖고 있습니다.
+- **행에 `gap-[8px]`을 넣었습니다.** `justify-between`은 **여유 공간이 있을 때만** 두 그룹을 벌리므로, 좌측이 줄어들어 줄바꿈이 걸리는 순간에는 여유가 0이라 좌측 텍스트와 등록자가 맞닿습니다. 아래 가드가 실제로 성립하려면 필요한 한 줄입니다 — `NavigationListItem`(`gap-[6px]`) · `FaqAccordion`(`gap-[8px]`)이 같은 이유로 갖고 있습니다.
 
-- **좌측 텍스트에 `min-w-0 truncate`를 겁니다 — Figma는 양쪽 다 `shrink-0`입니다.** `registrant`가 계정명이라 길이가 변합니다(기획 `1436:12308`의 등록자 유형 4종). Figma대로 두면 긴 이름에서 헤더가 넘치므로, **우측(등록자 + caret)을 `shrink-0`으로 지키고 좌측만 줄어들게** 했습니다. `NavigationListItem`의 「라벨만 잘리고 값은 안 잘린다」와 같은 구조입니다.
+- **좌측 묶음에 `min-w-0`를 겁니다 — Figma는 양쪽 다 `shrink-0`입니다.** `registrant`가 계정명이라 길이가 변합니다(기획 `1436:12308`의 등록자 유형 4종). Figma대로 두면 긴 이름에서 헤더가 넘치므로, **우측(등록자 + caret)을 `shrink-0`으로 지키고 좌측만 줄어들게** 했습니다. `NavigationListItem`의 「라벨만 잘리고 값은 안 잘린다」와 같은 구조입니다. 줄어든 좌측의 두 텍스트는 말줄임 없이 줄바꿈합니다(위 높이 항목). `break-keep`이라 어절 단위로 내려갑니다.
 
-- **문구는 `ORDER_NOTI_COLLAPSE_LABELS`로 스타일 맵과 분리했습니다.** 한 레코드에 텍스트·클래스·토큰을 섞으면 계열 선례와 어긋납니다 — `OrderInputCard`가 `*_STYLES` / `*_ACTION_LABELS` / `*_STATUS_LABELS`를 같은 union 키로 각각 두고, `CollapseButton`도 `COLLAPSE_BUTTON_LABELS`를 따로 둡니다.
+- ~~**문구는 `ORDER_NOTI_COLLAPSE_LABELS`로 스타일 맵과 분리했습니다.**~~ DOTOLI-368에서 문구 맵 자체가 빠졌습니다(위). 당시 판단: 한 레코드에 텍스트·클래스·토큰을 섞으면 계열 선례와 어긋납니다 — `OrderInputCard`가 `*_STYLES` / `*_ACTION_LABELS` / `*_STATUS_LABELS`를 같은 union 키로 각각 두고, `CollapseButton`도 `COLLAPSE_BUTTON_LABELS`를 따로 둡니다.
 
 - **prop 이름이 `registeredAt`이 아니라 `registeredAtLabel`입니다.** 받는 값이 `Date`나 타임스탬프가 아니라 **이미 포맷된 표시 문자열**(`2026-00-00 16:30 등록`)입니다. Order 계열이 `OrderDateInfo.dateLabel` · `OrderInputCard.dayLabel`로 같은 접미어를 쓰고 있어 맞췄습니다.
 
@@ -467,14 +478,15 @@ Figma 심볼은 9개(`type` 3 × `isOpen` 2 × `useDetail` 2 중 `isOpen=false·
 
 - **2행 겹침을 `-mb-0.5` 대신 높이 고정으로 처리한 것은 계열 안에서 갈립니다.** 같은 「2행 스택」이던 예전 `OrderDateInfo` · `OrderBoxCell`은 Figma의 2px 겹침을 `-mb-0.5`로 그대로 옮겼고, 여기는 `MenuItem` 선례를 따라 높이를 고정했습니다. **총 높이는 62로 같고 행 간격만 2.6px 넓습니다.** 두 컴포넌트가 DOTOLI-335 · 336에서 한 줄 구조로 바뀌어, 지금은 계열에 맞출 2행 스택이 이것만 남았습니다.
 
-  `h-[62px]`는 `border-box`라 **`border-t` 1px을 포함**합니다. 콘텐츠 박스가 61이 되어 상하 여백이 12가 아니라 10.2로 계산되는데, Figma도 자식 좌표가 `12 + 38 + 12 = 62`로 딱 닫혀 stroke 몫이 따로 없으므로 **총 높이가 맞는 쪽**을 택했습니다. 카드가 세로로 붙어 쌓이는 형태라 총 높이가 어긋나는 편이 비쌉니다.
+  높이는 `border-box`라 **`border-t` 1px을 포함**합니다. 한 줄일 때 상하 여백이 12가 아니라 10.2로 계산되는데, Figma도 자식 좌표가 `12 + 38 + 12 = 62`로 딱 닫혀 stroke 몫이 따로 없으므로 **총 높이가 맞는 쪽**을 택했습니다. 카드가 세로로 붙어 쌓이는 형태라 총 높이가 어긋나는 편이 비쌉니다.
 
 ### API
 
 | prop            | 필수 | 기본값 | 비고                                     |
 | --------------- | ---- | ------ | ---------------------------------------- |
-| `type`          | ✅   | —      | 4종. 배경 · 유형명 색 · 문구를 함께 정함 |
-| `registeredAtLabel` | ✅ | —    | 등록일시 **표시 문자열**. 길면 말줄임      |
+| `label`         | ✅   | —      | 유형명 문구. 길면 줄바꿈                 |
+| `theme`         | ✅   | —      | 3종. 배경 · 유형명 색                    |
+| `registeredAtLabel` | ✅ | —    | 등록일시 **표시 문자열**. 길면 줄바꿈      |
 | `registrant`    | ✅   | —      | 등록자. 줄어들지 않음                     |
 | `isOpen`        | ✅   | —      | caret 방향                                |
 | `onClick`       | ✅   | —      | 헤더 전체 탭                              |
@@ -486,11 +498,12 @@ Figma 심볼은 9개(`type` 3 × `isOpen` 2 × `useDetail` 2 중 `isOpen=false·
 
 | 항목                | 내용                                                                                                  |
 | ------------------- | ------------------------------------------------------------------------------------------------------- |
-| `weeklyOrder` 심볼  | 사용예시에만 있고 DS 세트에는 없습니다. **`type`에 추가가 필요합니다** (구현은 사용예시 값으로 이미 반영). **반려되면 published union에서 값을 빼는 breaking change**가 되므로 우선순위가 높습니다 |
-| `fixedOrder` 배경   | 자기 계열의 `blue/50`(#f1f6ff)이 토큰에 있는데도 `gray/50`을 씁니다. 의도인지                            |
+| `type` 축           | 코드는 DOTOLI-368에서 `label` · `theme`으로 나눴는데 Figma 세트는 아직 `type` 3종입니다. 세트를 `theme` 축 + 텍스트 prop으로 바꿀지. 예전 `weeklyOrder` 심볼 요청은 `primary`로 흡수돼 필요 없어졌습니다 |
+| `primary` 배경      | 자기 계열의 `blue/50`(#f1f6ff)이 토큰에 있는데도 `gray/50`을 씁니다(Figma `fixedOrder`). 의도인지          |
 | 상호작용            | `hover` · `pressed` · `focus` 축이 없습니다                                                              |
 | caret 회전 모션     | Figma에 지정이 없는데 **넣었습니다** — `FaqAccordion`과 같은 250ms · `cubic-bezier(0, 0, 0.5, 1)`         |
-| 등록자 길이         | 계정명 길이 가이드가 없습니다. 구현은 등록자를 지키고 좌측을 말줄임합니다                                 |
+| 등록자 길이         | 계정명 길이 가이드가 없습니다. 구현은 등록자를 지키고 좌측을 줄입니다(좌측 텍스트는 줄바꿈)               |
+| 긴 유형명 · 등록일시 | 두 줄 시안이 없습니다. 구현은 줄바꿈하고 높이를 늘립니다(12/3 사용자 결정). 세 줄 이상은 막지 않습니다     |
 
 ### Storybook
 
@@ -499,9 +512,9 @@ Figma 심볼은 9개(`type` 3 × `isOpen` 2 × `useDetail` 2 중 `isOpen=false·
 | 스토리        | 보는 것                                                          |
 | ------------- | ---------------------------------------------------------------- |
 | `Default`     | 컨트롤 패널                                                       |
-| `Types`       | 4종을 붙여 쌓아 **`border-t`가 카드 사이를 가르는 것**까지 확인    |
+| `Themes`      | 고객앱 변경 이력 시안의 라벨 여덟 가지를 세 테마로 붙여 쌓아 **`border-t`가 카드 사이를 가르는 것**까지 확인 |
 | `Interactive` | `useState`로 caret 회전                                           |
-| `LongText`    | 긴 등록일시 · 등록자에서 **좌측만 말줄임되고 우측이 유지되는 것**  |
+| `LongText`    | 긴 라벨 · 등록일시 · 등록자에서 **유형명 · 등록일시가 각각 두 줄로 늘고 우측은 유지되는 것** |
 
 ---
 

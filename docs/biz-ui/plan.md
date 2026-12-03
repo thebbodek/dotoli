@@ -221,6 +221,7 @@ apps/storybook/src/stories/biz-ui/
 - [x] DOTOLI-331 biz-ui 하단 고정 UI safe-area 하단 여백 적용 (BottomActionBar `28px + safe area` · BottomSheet는 액션 바가 없을 때만 시트에 safe area · 페이드는 위 기준 px 고정 · 홈 인디케이터 iPhone에서도 바가 34 높아짐)
 - [x] DOTOLI-365 biz-ui InfoField size · labelWidth 추가 (`size` md/sm · `labelWidth` px를 `style` minWidth로 · 가로형 간격 16 · 값 오른쪽 정렬 · 라벨 `shrink-0`)
 - [x] DOTOLI-366 biz-ui InfoField value ReactNode 지원 (값 일부 강조용 · 색은 쓰는 쪽이 `Typography` `color`로 · 비파괴)
+- [x] DOTOLI-368 biz-ui OrderNotiCollapse 라벨 · 테마 지정 (`type` 제거 → `label` · `theme` primary/yellow/red · 파괴적, 소비처 고객앱 변경 이력 1곳)
 
 Button 계열 후속 3종은 신규 베이스 컴포넌트 없이 바로 착수 가능합니다 — `Icon` · `ButtonIcon` · `TOUCH_TARGET_STYLE`(당시 이름 `BUTTON_TOUCH_TARGET_STYLE`)이 이미 있습니다. 권장 순서는 Filter → FloatingPill → IconButton입니다.
 
@@ -451,6 +452,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-361 | DS Figma `HeaderBar` 세트에 `isTitleLoading` 축과 `type=home` 로딩 심볼 2개(`1415:814` light · `1415:825` dark)를 추가하고 코드에 `isTitleLoading`을 넣음. 켜면 제목 · 화살표 · 버튼 없이 `body-bold` 한 줄 높이에 막대(114×16 · `gray-200` · `rounded-6` · pulse)만 그림. optional이라 비파괴 | [components/header-bar.md](./components/header-bar.md) |
 | DOTOLI-365 | InfoField `size`(md 기본 · sm) 추가. sm은 라벨 `label` 14 · 값 `label-semibold` 14(세로형은 `body-semibold` 16) · 가로형 상하 여백 0으로 행 높이 27 → 20. 고정주문 변경 이력 카드처럼 행이 많은 곳용. `labelWidth`(px)는 라벨 래퍼에 `style={{ minWidth }}` — **클래스 문자열로 받으면 소스에 없는 값이 조용히 안 먹어서** `style`로 바꿈. 가로형은 라벨-값 간격 `gap-[16px]` · 값 `text-right`(줄바꿈돼도 오른쪽 기준선 유지, Figma RIGHT와 같음) · 라벨 래퍼 `shrink-0`(빼면 긴 값 옆에서 「사 / 유」로 쪼개짐). 스타일 상수를 레이아웃용(`INFO_FIELD_LAYOUT_STYLES`)과 레이아웃 × 크기용(`INFO_FIELD_SIZE_STYLES`)으로 나눔. `InfoFieldLayoutStyles`에서 `VALUE_VARIANT`가 빠진 것은 타입 변경이나 소비 앱 import 0건 | [components/info.md](./components/info.md) |
 | DOTOLI-366 | InfoField `value`를 `string`에서 `ReactNode`로 넓힘. 사용처는 비즈파트너 고객앱 주문 관리 변경 이력 카드(BP-204)로, 「5박스 ➔ 4박스」의 바뀐 뒤 값만 `blue-500`으로 칠함. `theme` 축이 없어 `[&_strong]:` 대신 쓰는 쪽이 `Typography` `color`로 칠함. DOTOLI-362처럼 사용처 없이 열었다가 되돌린 경우와 달리 실제 소비처가 있음. 타입을 넓히기만 해 비파괴 | [components/info.md](./components/info.md) |
+| DOTOLI-368 | OrderNotiCollapse `type`을 `label`(문구) · `theme`(색, `primary` · `yellow` · `red`)으로 나눔. 비즈파트너 고객앱 변경 이력 시안의 세부 유형 라벨용. 긴 유형명 · 등록일시는 말줄임 대신 줄바꿈하고 높이를 `min-h-[62px]`로 늘림. `type`과 관련 상수 · 타입을 지운 파괴적 변경(소비처 고객앱 1곳) | [components/order.md](./components/order.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 

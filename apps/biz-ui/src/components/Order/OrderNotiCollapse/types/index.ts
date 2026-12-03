@@ -1,12 +1,12 @@
 import { ButtonHTMLAttributes, RefAttributes } from 'react';
 
-import { ORDER_NOTI_COLLAPSE_TYPES } from '@/components/Order/OrderNotiCollapse/constants';
+import { ORDER_NOTI_COLLAPSE_THEMES } from '@/components/Order/OrderNotiCollapse/constants';
 import { ColorVariants } from '@/variants';
 
-export type OrderNotiCollapseType =
-  (typeof ORDER_NOTI_COLLAPSE_TYPES)[keyof typeof ORDER_NOTI_COLLAPSE_TYPES];
+export type OrderNotiCollapseTheme =
+  (typeof ORDER_NOTI_COLLAPSE_THEMES)[keyof typeof ORDER_NOTI_COLLAPSE_THEMES];
 
-export interface OrderNotiCollapseTypeStyles {
+export interface OrderNotiCollapseThemeStyles {
   CONTAINER: string;
   LABEL: ColorVariants;
 }
@@ -18,7 +18,8 @@ export interface OrderNotiCollapseProps
     >,
     Required<Pick<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'>>,
     RefAttributes<HTMLButtonElement> {
-  type: OrderNotiCollapseType;
+  label: string;
+  theme: OrderNotiCollapseTheme;
   registeredAtLabel: string;
   registrant: string;
   isOpen: boolean;
