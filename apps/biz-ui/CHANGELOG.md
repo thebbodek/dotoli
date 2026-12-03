@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.85
+
+### Patch Changes
+
+- 519c015: DOTOLI-370 biz-ui > BottomTab > 탭 숨김 옵션 추가
+
 ## 0.0.84
 
 ### Patch Changes
