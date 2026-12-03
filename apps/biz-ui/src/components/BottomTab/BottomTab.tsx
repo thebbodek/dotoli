@@ -11,6 +11,7 @@ import { BottomTabProps } from '@/components/BottomTab/types';
 const BottomTab = ({
   value,
   hrefs,
+  hiddenValues,
   replace,
   onTabSelect,
   className,
@@ -22,16 +23,24 @@ const BottomTab = ({
       className={clsx(className, BOTTOM_TAB_BASE_STYLE)}
       ref={ref}
     >
-      {BOTTOM_TAB_ITEMS.map((item) => (
-        <BottomTabItem
-          {...item}
-          href={hrefs[item.value]}
-          isSelected={item.value === value}
-          key={item.value}
-          replace={replace}
-          onTabSelect={onTabSelect}
-        />
-      ))}
+      {BOTTOM_TAB_ITEMS.map((item) => {
+        const href = hrefs[item.value];
+
+        if (!href || hiddenValues?.includes(item.value)) {
+          return null;
+        }
+
+        return (
+          <BottomTabItem
+            {...item}
+            href={href}
+            isSelected={item.value === value}
+            key={item.value}
+            replace={replace}
+            onTabSelect={onTabSelect}
+          />
+        );
+      })}
     </nav>
   );
 };

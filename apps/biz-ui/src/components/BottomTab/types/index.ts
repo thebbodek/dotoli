@@ -29,7 +29,8 @@ export interface BottomTabProps
     Pick<LinkProps, 'replace'>,
     RefAttributes<HTMLElement> {
   value: BottomTabValue;
-  hrefs: Record<BottomTabValue, LinkProps['href']>;
+  hrefs: Partial<Record<BottomTabValue, LinkProps['href']>>;
+  hiddenValues?: readonly BottomTabValue[];
   onTabSelect?: (value: BottomTabValue) => void;
 }
 

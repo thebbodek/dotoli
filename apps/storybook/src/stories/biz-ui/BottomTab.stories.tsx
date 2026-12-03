@@ -40,8 +40,15 @@ const meta = {
       control: 'object',
       type: { name: 'object', required: true, value: {} },
       table: {
-        type: { summary: "Record<BottomTabValue, LinkProps['href']>" },
+        type: {
+          summary: "Partial<Record<BottomTabValue, LinkProps['href']>>",
+        },
       },
+    },
+    hiddenValues: {
+      control: 'check',
+      options: Object.values(BOTTOM_TAB_VALUES),
+      table: { type: { summary: 'readonly BottomTabValue[]' } },
     },
     replace: {
       control: 'boolean',
@@ -100,6 +107,18 @@ export const States: Story = {
           />
         </Flex>
       ))}
+    </Flex>
+  ),
+};
+
+// 거래내역은 ver2 범위라 고객앱이 당분간 숨긴다 (시안 [BP] 고객앱 v2 `830:162`)
+export const HiddenTransactionHistory: Story = {
+  args: {
+    hiddenValues: [BOTTOM_TAB_VALUES.TRANSACTION_HISTORY],
+  },
+  render: (args) => (
+    <Flex className={DOCUMENT_FRAME_WIDTH}>
+      <BottomTab {...args} />
     </Flex>
   ),
 };

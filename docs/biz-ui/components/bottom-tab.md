@@ -8,7 +8,7 @@ Figma: [BottomTab 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-D
 
 | 컴포넌트        | 티켓       | 공개 | 설명                                |
 | --------------- | ---------- | ---- | ----------------------------------- |
-| `BottomTab`     | DOTOLI-249 · 304 · 314 | ✅   | `<nav>` + 탭 3개. `value` 1축       |
+| `BottomTab`     | DOTOLI-249 · 304 · 314 · 370 | ✅   | `<nav>` + 탭 3개. `value` 1축       |
 | `BottomTabItem` | DOTOLI-249 · 304 | ❌   | 탭 하나. `next/link` + 아이콘 + 라벨 |
 
 `BottomTabItem`은 배럴에 없어 공개 API가 아닙니다 — 빌드 후 `dist/index.es.js`의 export 목록에 `BottomTab` 하나만 있는 것을 확인했습니다. 소비자가 탭을 직접 조립할 일이 없어서입니다(아래 「결정」 1번).
@@ -114,7 +114,7 @@ Figma: [BottomTab 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-D
 
   다만 **「전부 미리 받아둔다」는 아닙니다** — 기본값(`prefetch={null}`)은 정적 라우트만 전량이고 동적 라우트는 `loading.tsx` 경계까지의 부분 프리페치입니다. 탭 3개가 인증된 데이터 화면이면 대부분 후자입니다. 그리고 `<nav>` 안에서 화면을 바꾸는 요소는 링크가 정석이라 스크린리더의 링크 목록에도 이제 잡힙니다 — `aria-current="page"`도 원래 링크 관용입니다.
 
-- **경로는 소비자가 `hrefs`로 넘깁니다.** 탭의 개수 · 순서 · 라벨은 정책 COM-001이 못박아 DS가 갖지만 **URL은 앱 것**입니다. `Record<BottomTabValue, LinkProps['href']>`라 세 탭이 타입에서 강제돼 누락이 불가능하고, 값 타입을 `LinkProps`에서 가져와 `UrlObject`도 그대로 통과합니다.
+- **경로는 소비자가 `hrefs`로 넘깁니다.** 탭의 개수 · 순서 · 라벨은 정책 COM-001이 못박아 DS가 갖지만 **URL은 앱 것**입니다. 값 타입을 `LinkProps`에서 가져와 `UrlObject`도 그대로 통과합니다. 처음에는 `Record<BottomTabValue, LinkProps['href']>`라 세 탭이 타입에서 강제됐는데, DOTOLI-370에서 숨긴 탭의 경로를 빼도 되도록 `Partial`로 풀었습니다(아래 `hiddenValues` 항목).
 
 - **`onTabSelect`는 남기되 선택입니다.** 라우팅은 `<Link>`가 하므로 더 이상 필수가 아니지만, 스택 리셋 · 분석 로깅처럼 **이동과 별개로 걸 것**이 있어 통로를 닫지 않았습니다. 눌린 탭의 `value` 하나만 받는 시그니처는 그대로입니다.
 
@@ -146,12 +146,19 @@ Figma: [BottomTab 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-D
 
 - **첫 탭의 `rounded-tl-[70px]`을 옮기지 않았습니다.** codegen에 세 심볼 모두 같은 값이 나오지만, 탭에는 배경이 없고(배경은 바 컨테이너에 있음) 반경이 걸릴 표면 자체가 없어 **렌더 결과에 아무 영향이 없습니다.** Figma 잔재로 보고 버렸습니다.
 
+- **`hiddenValues`로 탭을 숨길 수 있습니다 (DOTOLI-370, 12/03 사용자 결정).** 고객앱이 당분간 「주문 · 내정보」 두 탭으로 가고 거래내역은 ver2 개발 범위라서 엽니다. 근거는 고객앱 v2 시안 「V1-4 주문 메인 · 탭바 2개안 (주문 · 내정보, 거래내역 뺌)」(`1XFNe18voQAN71SyqCl4qV` `830:129`)의 인스턴스 `830:162`로, DS 심볼에서 거래내역 탭 레이어만 숨기고 남은 두 탭이 `flex-1`로 폭을 반씩 나눕니다. 그래서 목록 자체를 prop으로 여는 대신 「DS 목록에서 뺄 값」만 받습니다. 순서 · 라벨 · 아이콘은 계속 DS가 갖고, ver2에서 거래내역을 켤 때는 앱이 이 값만 지우면 됩니다.
+
+  **COM-001의 「3개 탭 고정」과 어긋납니다.** 정책 문구 갱신은 아래 「디자인 확인 필요」에 올렸습니다.
+
+  **타입은 단순하게 두었습니다(사용자 결정).** `hrefs`만 `Partial`로 풀었고 `value` · `onTabSelect`는 여전히 `BottomTabValue` 전체를 받습니다. 숨긴 값 기준 제네릭으로 `hrefs` · `value`를 좁히는 안도 검토했지만 접었습니다. 그 대가로 **보이는 탭의 경로를 빠뜨려도 타입이 잡지 못하고**, 그 탭은 그리지 않습니다(`Link`에 `href` 없이 넘길 수 없어 둔 방어). 숨긴 값을 `value`로 넘기면 선택된 탭이 하나도 없는 바가 됩니다.
+
 ## API
 
 | prop        | 필수 | 기본값 | 비고                                                   |
 | ----------- | ---- | ------ | ------------------------------------------------------ |
 | `value`     | ✅   | —      | 제어 전용. 현재 탭                                     |
-| `hrefs`     | ✅   | —      | `Record<BottomTabValue, LinkProps['href']>`. 세 탭 전부 |
+| `hrefs`     | ✅   | —      | `Partial<Record<BottomTabValue, LinkProps['href']>>`. 경로가 없는 탭은 그리지 않음 |
+| `hiddenValues` |   | —      | `readonly BottomTabValue[]`. 그리지 않을 탭 (DOTOLI-370) |
 | `replace`   |      | `false` | `LinkProps` 기본값(= push). 세 탭에 함께 걸림           |
 | `onTabSelect` |    | —      | `(value: BottomTabValue) => void`. 부수효과용            |
 | `className` |      | —      | `<nav>`에 적용                                          |
@@ -214,21 +221,23 @@ COM-007이 물리 뒤로가기를 명시적으로 다루는 앱이라 첫 번째
 | 세로 정렬        | Figma는 탭 60px 안에서 위 7.5 · 아래 9.5로 비대칭입니다. `justify-center`로 구현해 렌더는 **7.5 · 7.5**라 위쪽은 일치하고 아래만 2px 짧습니다 |
 | 상호작용 상태    | hover · pressed 정의가 없습니다. `transition-colors`만 걸었고(CLAUDE.md 「폼 컨트롤 공통」 8) 눌린 시각은 없습니다                            |
 | 포커스           | 포커스 링 정의가 없습니다. `<a href>`라 브라우저 기본 링이 뜹니다 — 지정된 시각이 필요한지                                                    |
+| COM-001 3개 고정 | 정책 `524:4`는 「3개 탭 고정」인데 고객앱은 ver2 전까지 거래내역을 숨깁니다(DOTOLI-370 `hiddenValues`). 정책 문구를 「거래내역은 ver2부터 노출」로 고칠지 |
 | 배지 · 알림 점   | 탭에 미확인 개수를 표시하는 형태가 없습니다. 알림이 붙는 자리가 생길지                                                                        |
 
 라벨 길이는 **확인 완료**입니다 — 320px 폭에서 탭이 106.66px인데 가장 긴 `내정보`가 31px이라 줄바꿈이 나지 않습니다.
 
 ## Storybook
 
-`apps/storybook/src/stories/biz-ui/BottomTab.stories.tsx`, `meta.title`은 `core/biz-ui/BottomTab`. 스토리 3종입니다.
+`apps/storybook/src/stories/biz-ui/BottomTab.stories.tsx`, `meta.title`은 `core/biz-ui/BottomTab`. 스토리 4종입니다.
 
 - `Default` — 컨트롤 패널용. 값은 컨트롤로 바꾸고, 탭을 누르면 `onTabSelect: { action: 'tabSelect' }`로 Actions 패널에 넘어간 값이 찍힙니다. **`BOTTOM_TAB_ITEMS` 배열과 핸들러 배선이 맞는지 여기서 보입니다** — `Checkbox`처럼 빈 함수를 두지 않은 것은 페이로드가 3개 중 하나인 값이라 로그가 검증이 되기 때문이고, `QuantityStepper` · `OrderInputCard` 선례를 따랐습니다
 - `Interactive` — `useState`로 실제 전환
 - `States` — Figma 문서 프레임과 같은 배치로 `value` 3종
+- `HiddenTransactionHistory` — `hiddenValues`에 거래내역을 넣은 두 탭 바. 고객앱 v2 시안 `830:162`와 같은 모양 (DOTOLI-370)
 
 바가 `w-full`이라 스토리에서는 `DOCUMENT_FRAME_WIDTH = 'w-[380px]'`로 감쌉니다. **340(컨텐츠 폭)이 아니라 380(화면 폭)입니다** — 바는 좌우 여백 없이 화면 끝까지 갑니다.
 
-**경로는 `TAB_HREFS` 상수 하나를 세 스토리가 공유합니다** (DOTOLI-304). `hrefs`가 필수라 스토리마다 인라인으로 적으면 세 벌이 되고, 하나만 고쳐도 안 드러납니다. `argTypes`에는 `Record<BottomTabValue, LinkProps['href']>`를 `table.type.summary`로 박아 Docs 표에서 **「세 탭 키가 전부 필수」**가 보이게 했습니다 (`BottomActionBar` · `Calendar` 선례).
+**경로는 `TAB_HREFS` 상수 하나를 세 스토리가 공유합니다** (DOTOLI-304). `hrefs`가 필수라 스토리마다 인라인으로 적으면 세 벌이 되고, 하나만 고쳐도 안 드러납니다. `argTypes`에는 `hrefs` 타입을 `table.type.summary`로 박아 Docs 표에 보이게 했습니다 (`BottomActionBar` · `Calendar` 선례). DOTOLI-370부터 `Partial<Record<BottomTabValue, LinkProps['href']>>`입니다.
 
 > Storybook에서 확인할 때는 **개발 서버를 재시작해야 합니다** (CLAUDE.md 「검증」).
 

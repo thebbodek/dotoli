@@ -327,6 +327,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 고정주문 「이번만 변경」 날짜 목록 시안(`1XFNe18voQAN71SyqCl4qV` E4-B `704:194`)이 이번만 수량을 바꾼 날을 날짜 옆 노란 라벨로 표시하면서, DS Figma OrderDateInfo(`203:872`)에 `hasNote` · `note`가 생겼습니다(11/30 publish). 그 변경을 코드에 반영합니다(11/30 발행, 에픽 DOTOLI-212 · Sprint 13).
 
+### biz-ui 하단 탭 두 탭 노출
+
+- [x] DOTOLI-370 biz-ui > BottomTab > 탭 숨김 옵션 추가
+
+고객앱 하단 탭을 당분간 「주문 · 내정보」 두 탭으로 가기로 하면서(12/03 사용자 결정, 거래내역은 ver2 범위) 나온 작업입니다(12/03 발행, 에픽 DOTOLI-212 · Sprint 13). 시안은 `1XFNe18voQAN71SyqCl4qV` V1-4 `830:129`입니다.
+
 ---
 
 ## 태스크 상세
@@ -453,6 +459,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-365 | InfoField `size`(md 기본 · sm) 추가. sm은 라벨 `label` 14 · 값 `label-semibold` 14(세로형은 `body-semibold` 16) · 가로형 상하 여백 0으로 행 높이 27 → 20. 고정주문 변경 이력 카드처럼 행이 많은 곳용. `labelWidth`(px)는 라벨 래퍼에 `style={{ minWidth }}` — **클래스 문자열로 받으면 소스에 없는 값이 조용히 안 먹어서** `style`로 바꿈. 가로형은 라벨-값 간격 `gap-[16px]` · 값 `text-right`(줄바꿈돼도 오른쪽 기준선 유지, Figma RIGHT와 같음) · 라벨 래퍼 `shrink-0`(빼면 긴 값 옆에서 「사 / 유」로 쪼개짐). 스타일 상수를 레이아웃용(`INFO_FIELD_LAYOUT_STYLES`)과 레이아웃 × 크기용(`INFO_FIELD_SIZE_STYLES`)으로 나눔. `InfoFieldLayoutStyles`에서 `VALUE_VARIANT`가 빠진 것은 타입 변경이나 소비 앱 import 0건 | [components/info.md](./components/info.md) |
 | DOTOLI-366 | InfoField `value`를 `string`에서 `ReactNode`로 넓힘. 사용처는 비즈파트너 고객앱 주문 관리 변경 이력 카드(BP-204)로, 「5박스 ➔ 4박스」의 바뀐 뒤 값만 `blue-500`으로 칠함. `theme` 축이 없어 `[&_strong]:` 대신 쓰는 쪽이 `Typography` `color`로 칠함. DOTOLI-362처럼 사용처 없이 열었다가 되돌린 경우와 달리 실제 소비처가 있음. 타입을 넓히기만 해 비파괴 | [components/info.md](./components/info.md) |
 | DOTOLI-368 | OrderNotiCollapse `type`을 `label`(문구) · `theme`(색, `primary` · `yellow` · `red`)으로 나눔. 비즈파트너 고객앱 변경 이력 시안의 세부 유형 라벨용. 긴 유형명 · 등록일시는 말줄임 대신 줄바꿈하고 높이를 `min-h-[62px]`로 늘림. `type`과 관련 상수 · 타입을 지운 파괴적 변경(소비처 고객앱 1곳) | [components/order.md](./components/order.md) |
+| DOTOLI-370 | BottomTab에 `hiddenValues`(`readonly BottomTabValue[]`) 추가. 고객앱이 ver2 전까지 거래내역 탭을 숨기려는 용도로, 시안 `830:162`처럼 남은 탭이 `flex-1`로 폭을 나눔. `hrefs`를 `Partial`로 풀어 숨긴 탭 경로를 빼도 되고, 경로가 없는 탭은 그리지 않음. `value` · `onTabSelect` 타입은 그대로(제네릭으로 좁히는 안은 접음, 12/03 사용자 결정). optional 추가 · 타입 완화라 비파괴 | [components/bottom-tab.md](./components/bottom-tab.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 
