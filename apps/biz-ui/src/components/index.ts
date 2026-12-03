@@ -17,6 +17,7 @@ export * from './IconCircle';
 export * from './Info';
 export * from './Input';
 export * from './ItemCheckbox';
+export * from './LabelCheckbox';
 export * from './MenuItem';
 export * from './NavigationListItem';
 export * from './Notification';

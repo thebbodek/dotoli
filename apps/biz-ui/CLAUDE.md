@@ -142,7 +142,7 @@ Tailwind v4의 `hover:`는 이미 `@media (hover: hover)`로 감싸져 나오므
 
 반대로 **소비자가 매번 기억하고 정해야 하는 스위치는 만들지 않습니다.** DOTOLI-241의 `useTouchTarget`이 그 사례입니다 — 끌 필요가 있는 쪽이 DS 내부 컴포넌트 하나뿐인데 공개 prop으로 열면 모든 소비자의 결정거리가 됩니다. DS 내부에서만 필요한 분기는 context 같은 비공개 수단으로 풉니다.
 
-**6. 접근성 이름은 소비자가 붙입니다.** 라벨 텍스트가 없는 컨트롤은 이름을 스스로 만들 수 없으므로 `aria-label` · `aria-labelledby`만 열어 둡니다. **라벨이 붙는 형태는 별도 컴포넌트입니다** — Figma가 이미 그렇게 나눠 놨습니다(`Checkbox` ↔ `ItemCheckbox`, `Toggle` ↔ `ToggleListItem`). 그쪽이 자기 라벨의 id를 `aria-labelledby`로 내려 줍니다.
+**6. 접근성 이름은 소비자가 붙입니다.** 라벨 텍스트가 없는 컨트롤은 이름을 스스로 만들 수 없으므로 `aria-label` · `aria-labelledby`만 열어 둡니다. **라벨이 붙는 형태는 별도 컴포넌트입니다** — Figma가 이미 그렇게 나눠 놨습니다(`Checkbox` ↔ `ItemCheckbox`, `Toggle` ↔ `ToggleListItem`). 그쪽은 라벨을 `<label>`로 감싸거나 자기 라벨의 id를 `aria-labelledby`로 내려 이름을 붙입니다. DS 심볼 없이 화면 시안에서 나온 조합도 같은 방식으로 뺍니다(`Checkbox` ↔ `LabelCheckbox`).
 
 **7. Figma에 없는 시각은 만들지 않습니다 — 포커스 링도 포함입니다.** 1번 때문에 실제 컨트롤이 화면에 없어 **키보드 포커스가 아무 데도 보이지 않는 상태**인데, 지정되지 않은 시각을 임의로 채우지 않고 각 컴포넌트 문서의 「디자인 확인 필요」에 남깁니다. 모션도 같습니다.
 

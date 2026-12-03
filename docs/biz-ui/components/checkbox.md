@@ -1,6 +1,6 @@
 # Checkbox 구현 기록
 
-`apps/biz-ui/src/components/Checkbox` · `apps/biz-ui/src/components/ItemCheckbox` 구현 기록입니다. 공통 개발 규칙은 [`apps/biz-ui/CLAUDE.md`](../../../apps/biz-ui/CLAUDE.md)를 따르고, 여기에는 두 컴포넌트 고유 사실만 둡니다.
+`apps/biz-ui/src/components/Checkbox` · `apps/biz-ui/src/components/ItemCheckbox` · `apps/biz-ui/src/components/LabelCheckbox` 구현 기록입니다. 공통 개발 규칙은 [`apps/biz-ui/CLAUDE.md`](../../../apps/biz-ui/CLAUDE.md)를 따르고, 여기에는 세 컴포넌트 고유 사실만 둡니다.
 
 Figma: [Checkbox 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-system--BIZpartner?node-id=75-4686&m=dev) (`75:4686`). 실제 값은 컴포넌트 세트 `75:4699` · `75:4771`에서 실측했습니다.
 
@@ -10,6 +10,7 @@ Figma: [Checkbox 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-De
 | --------------- | ---------- | ------- | -------------------------------------------------------- |
 | `Checkbox`      | DOTOLI-241 | ✅      | `checked` × `disabled` 4조합 전수 실측. 28×28            |
 | `ItemCheckbox`  | DOTOLI-242 | ✅      | `checked` 1축. 카드 전체가 선택 영역. `disabled` 축 없음 |
+| `LabelCheckbox` | DOTOLI-371 | ✅      | 체크박스 + 인라인 문구 한 줄. 테두리 없음. DS 심볼 없이 화면 시안 기준 |
 | `CheckboxBase`  | DOTOLI-242 | ❌      | `<label>` 엘리먼트 + 숨긴 `<input>` + `children` 껍데기   |
 | `CheckboxIcon`  | DOTOLI-242 | ❌      | 시각 네모. 상태별 배경 · 링 · 체크 글리프                 |
 
@@ -186,6 +187,57 @@ Storybook 렌더로 확인한 것들입니다.
 | 다중 선택        | 3개 중 2개 동시 선택 유지                            |
 | 네이티브 폼      | 같은 `name`으로 묶으면 `FormData`가 선택 값을 모두 수집 |
 
+## LabelCheckbox
+
+체크박스 오른쪽에 짧은 문구 한 줄을 붙인 형태입니다. 첫 소비처는 비즈파트너 고객앱 BP-254 회원 탈퇴 안내 페이지의 「안내 내용을 확인했어요」 줄입니다.
+
+Figma: 고객앱 시안 `1XFNe18voQAN71SyqCl4qV` 노드 `877:86`(화면 `877:9`). **DS 라이브러리에는 대응 심볼이 없습니다.** 시안이 DS `Checkbox` 인스턴스(`129:7508`) 옆에 텍스트 노드를 두는 방식이라, 이름은 심볼명이 아니라 `ItemCheckbox`와 같은 「수식어 + Checkbox」 형태로 지었습니다.
+
+### 실측 스펙
+
+| 항목     | 값                                                          |
+| -------- | ----------------------------------------------------------- |
+| 체크박스 | `Checkbox`와 동일. 28px · 4상태                             |
+| gap      | 8px → `gap-[8px]`                                           |
+| 정렬     | 세로 가운데 (`items-center`)                                |
+| 문구     | Pretendard SemiBold 16 · 행간 1.45 · 자간 -0.48 → `body-semibold` · `gray/700` |
+| 폭       | `w-fit`. 테두리 · 패딩 없음                                 |
+
+### 결정
+
+- **`Checkbox`에 `label` prop을 여는 대신 별도 컴포넌트로 뺐습니다.** CLAUDE.md 「폼 컨트롤 공통」 6번(「라벨이 붙는 형태는 별도 컴포넌트」)을 그대로 따른 것이고, `Checkbox` 쪽 API와 렌더 결과는 바뀌지 않습니다. 조립은 `ItemCheckbox`와 같습니다. `CheckboxBase` 껍데기에 `CheckboxIcon` + `Typography`를 넣어 `<label>` 1개 · `<input>` 1개만 렌더하고, 문구를 눌러도 토글됩니다.
+- **`ItemCheckbox`와 겹치지 않습니다.** 그쪽은 테두리 카드(`w-full` · 라벨 왼쪽 · 체크 오른쪽 · `body-lg` · `gray/900`)이고, 이쪽은 테두리 없는 한 줄(`w-fit` · 체크 왼쪽 · `body-semibold` · `gray/700`)입니다.
+- **히트 영역 확장(`TOUCH_TARGET_STYLE`)을 줄 전체 `<label>`에 붙입니다.** Figma 주석은 없고 28px라 WCAG 24px도 넘으므로, 위 `Checkbox` 「결정」의 요청에 따른 예외를 그대로 이어받은 것입니다. 문구가 있어도 높이가 28px라 위아래로 누를 자리가 좁은 것은 `Checkbox`와 같습니다 (아래 「디자인 확인 필요」).
+- **문구 줄바꿈을 막지 않습니다.** 시안은 한 줄(`whitespace-nowrap`)이지만 DS에서 막으면 좁은 화면에서 넘칩니다. 문구가 길어 감기면 `items-center`라 체크박스가 여러 줄의 세로 가운데로 옵니다 (아래 「디자인 확인 필요」).
+- **`disabled`를 남겼습니다.** 체크박스는 4상태가 정의돼 있어 그대로 따르고, 문구 색은 disabled에서도 `gray/700`입니다. 문구의 disabled 시각은 정의가 없어 만들지 않았습니다 (아래 「디자인 확인 필요」).
+- **`aria-label` · `aria-labelledby`는 닫았습니다.** 문구가 `<label>` 안에 있어 접근성 이름이 됩니다. `ItemCheckbox`와 같은 처리입니다.
+- **문구 색은 `Typography`의 `color` prop으로 넘깁니다.** 위 `ItemCheckbox` 「결정」의 `text-inherit` 함정 때문입니다.
+
+### API
+
+| prop                    | 필수 | 비고                                  |
+| ----------------------- | ---- | ------------------------------------- |
+| `label`                 | ✅   | 체크박스 오른쪽 문구. 접근성 이름도 여기서 나옴 |
+| `checked` · `onChange`  | ✅   | 제어 전용                             |
+| `disabled`              |      | 기본 `false`                          |
+| `id` · `name` · `value` |      | `<input>`으로 전달                    |
+| `className`             |      | `<label>`에 적용                      |
+
+`Checkbox`에서 `aria-label` · `aria-labelledby`를 `Omit`하고 `label`을 더한 타입입니다.
+
+### 검증
+
+Storybook 렌더 계산값입니다. 시안 값과 전부 일치합니다.
+
+| 항목             | 결과                                               |
+| ---------------- | -------------------------------------------------- |
+| 체크박스 · gap   | 28 × 28 · 8px                                      |
+| 문구             | 16px · 600 · 23.2px · -0.48px · `rgb(76,86,110)` = `gray/700` |
+| 세로 정렬        | 체크박스 중심 384 · 문구 중심 383.996              |
+| 구조             | `<label>` 1개 · `<input>` 1개                      |
+| 문구 클릭 토글   | `false` → `true`                                   |
+| 히트 영역        | `::before` `inset: -6px`                           |
+
 ## internal-ui와 갈린 지점
 
 `apps/internal-ui`에도 `Checkbox`가 있어 전수 대조했습니다 (CLAUDE.md 「작성 후 검토」 2 · 3). **핵심 구조는 그대로 따랐습니다** — `<label>` + 네이티브 `<input type="checkbox">`, 제어 전용(`Required<Pick<…>>`), HTML 속성을 `Pick<InputHTMLAttributes>`로 가져오기, Phosphor `check`, 배럴·`constants`/`types` 분리.
@@ -223,7 +275,10 @@ Storybook 렌더로 확인한 것들입니다.
 | 포커스 스타일   | Figma에 focus 상태가 없습니다. 실제 컨트롤을 시각적으로 숨긴 구조라 **키보드 포커스가 아무 데도 보이지 않습니다.** 지정되지 않은 시각을 임의로 만들지 않고 남겨 둡니다 |
 | 상호작용 상태   | hover · pressed도 정의가 없습니다. 다른 계열은 둘 다 있어 누락인지 의도인지 확인이 필요합니다        |
 | 테두리 4px      | 28px 박스에 4px는 두꺼운 편입니다. codegen·렌더 양쪽에서 4px로 확인했지만 의도된 값인지               |
-| 라벨 조합       | 라벨을 단 형태는 `ItemCheckbox`(340×60)뿐입니다. 그 사이 크기(컨트롤 + 짧은 텍스트)가 필요한 자리가 있는지 |
+| LabelCheckbox 심볼 | 컨트롤 + 짧은 문구 조합이 고객앱 시안(`877:86`)에서 나와 `LabelCheckbox`로 만들었지만 DS 라이브러리에는 심볼이 없습니다. DS에 올릴지 |
+| LabelCheckbox 히트 영역 | Figma 주석 없이 `Checkbox` 예외를 이어받아 6px 확장했습니다. 의도에 맞는지 |
+| LabelCheckbox 줄바꿈 | 문구가 두 줄 이상일 때 체크박스를 가운데에 둘지 첫 줄에 맞출지 |
+| LabelCheckbox `disabled` 문구 | 체크박스만 disabled 시각이 있고 문구는 정의가 없어 `gray/700` 그대로입니다 |
 | 3-state (전체선택) | `indeterminate` variant가 없습니다. `ref`로 프로퍼티는 켤 수 있어 보조기술은 `mixed`로 읽지만 **화면 표시가 없습니다.** 전체선택 UI가 필요하면 스펙이 필요합니다 |
 | ItemCheckbox `disabled` | Checkbox엔 있는데 ItemCheckbox엔 축이 없습니다. 목록에서 선택 불가 항목을 표시할 일이 없는지 |
 | ItemCheckbox 상호작용   | hover · pressed도 없습니다. 카드 전체가 탭 타깃이라 눌린 느낌이 필요한지                    |
@@ -238,6 +293,8 @@ Storybook 렌더로 확인한 것들입니다.
 - `States` — Figma 문서 프레임과 같은 배치로 `checked` × `disabled` 4조합
 
 `ItemCheckbox.stories.tsx`는 `core/biz-ui/ItemCheckbox`로 3종입니다 — `Default` · `States`(`checked` 2조합) · `MultiSelect`(계정 3개를 같은 `name`으로 묶어 다중 선택). 카드가 `w-full`이라 스토리에서는 `DOCUMENT_FRAME_WIDTH = 'w-[340px]'`로 감쌉니다 (`NotificationCard` · `OrderBox` 선례).
+
+`LabelCheckbox.stories.tsx`는 `core/biz-ui/LabelCheckbox`로 3종입니다. `Default` · `Interactive` · `States`(`checked` × `disabled` 4조합)이고 문구 기본값은 「안내 내용을 확인했어요」입니다.
 
 **히트 영역 스토리는 두지 않습니다.** 시각 크기가 28px로 고정이라 확장 여부가 렌더에 드러나지 않고, 끄는 prop도 없어 비교 대상이 없습니다. 검증은 위 「실측 스펙」의 `elementFromPoint` 방식으로 합니다.
 
