@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.84
+
+### Patch Changes
+
+- c6970b7: DOTOLI-368 biz-ui > OrderNotiCollapse > 라벨 · 테마 지정
+
 ## 0.0.83
 
 ### Patch Changes
