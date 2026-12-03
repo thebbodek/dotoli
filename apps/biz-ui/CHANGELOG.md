@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.86
+
+### Patch Changes
+
+- 0e1c43a: DOTOLI-371 biz-ui > LabelCheckbox > 추가
+
 ## 0.0.85
 
 ### Patch Changes
