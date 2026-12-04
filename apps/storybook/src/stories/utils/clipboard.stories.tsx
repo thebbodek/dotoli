@@ -1,4 +1,10 @@
-import { Button, Flex, InputField, Typography } from '@bbodek/internal-ui';
+import {
+  Button,
+  Flex,
+  InputField,
+  toast,
+  Typography,
+} from '@bbodek/internal-ui';
 import { clipboard, ClipboardParams } from '@bbodek/utils';
 import type { Meta, StoryObj } from '@storybook/react';
 import { useEffect, useState } from 'react';
@@ -10,6 +16,12 @@ const meta = {
       description: 'copy text',
       control: 'text',
       type: { name: 'string', required: true },
+    },
+    onSuccess: {
+      description: '복사에 성공했을 때 호출',
+    },
+    onError: {
+      description: '복사에 실패했을 때 호출',
     },
   },
 } satisfies Meta<ClipboardParams>;
@@ -37,7 +49,13 @@ export const Default: Story = {
           <Button
             label='복사하기'
             size='sm'
-            onClick={() => clipboard({ text: copyText })}
+            onClick={() =>
+              clipboard({
+                text: copyText,
+                onSuccess: () => toast.success('복사되었습니다'),
+                onError: () => toast.error('복사 실패했습니다'),
+              })
+            }
           />
         </div>
         <InputField

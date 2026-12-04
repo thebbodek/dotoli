@@ -104,7 +104,7 @@ Figma: [Toast 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 
 - **등장 모션의 종류는 페이드로 봤습니다.** 주석에 명시된 것은 소멸 쪽 「페이드 아웃」과 duration 200ms뿐이고 등장은 프로토타입 플로우로만 있습니다(키프레임 데이터 없음). 짝을 맞춰 페이드로 뒀고 「디자인 확인 필요」에 올렸습니다.
 
-- **`role='status'`가 기본값입니다.** 토스트는 포커스 이동 없이 뜨므로 라이브 리전이 없으면 보조기술에 **아무것도 전해지지 않습니다.** `status`는 암묵적으로 `aria-live='polite'` · `aria-atomic='true'`라 진행 중인 읽기를 끊지 않습니다. 오류처럼 즉시 알려야 하면 소비자가 `role='alert'`로 덮습니다 — `@bbodek/utils`의 컨테이너는 반대로 전부 `role='alert'` · `aria-live='assertive'`로 고정합니다.
+- **`role='status'`가 기본값입니다.** 토스트는 포커스 이동 없이 뜨므로 라이브 리전이 없으면 보조기술에 **아무것도 전해지지 않습니다.** `status`는 암묵적으로 `aria-live='polite'` · `aria-atomic='true'`라 진행 중인 읽기를 끊지 않습니다. 오류처럼 즉시 알려야 하면 소비자가 `role='alert'`로 덮습니다 — internal-ui의 `toast`(옛 `@bbodek/utils` `toast`)는 반대로 전부 `role='alert'` · `aria-live='assertive'`로 고정합니다.
 
 - **`status='loading'`에 `action` · `onDismiss`를 막지 않았습니다.** Figma에 그 조합이 없지만 금지할 근거도 없고, 막으려면 union으로 쪼개야 해서 API가 무거워집니다.
 

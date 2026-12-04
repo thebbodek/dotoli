@@ -1,4 +1,3 @@
-import { highlightText } from '@bbodek/utils';
 import clsx from 'clsx';
 import { PropsWithChildren } from 'react';
 
@@ -6,6 +5,7 @@ import { MultiSearchSelectListItemProps } from '@/components/Select/Multi/MultiS
 import { useMultiSelectBaseContext } from '@/components/Select/Multi/shared/context/MultiSelectBaseContext';
 import MultiSelectBaseListItem from '@/components/Select/Multi/shared/MultiSelectBaseListItem';
 import { MultiSelectBaseValue } from '@/components/Select/Multi/shared/types';
+import { highlightText } from '@/components/Typography';
 
 const MultiSearchSelectListItem = <T extends MultiSelectBaseValue>({
   optionKey,

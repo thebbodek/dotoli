@@ -1,11 +1,11 @@
 import {
+  highlightText,
   Icon,
   SearchSelect,
   SearchSelectProps,
   Select,
   SingleSelectOnSelectParams,
 } from '@bbodek/internal-ui';
-import { highlightText } from '@bbodek/utils';
 import { Meta, StoryObj } from '@storybook/react';
 import { ChangeEvent, useState } from 'react';
 

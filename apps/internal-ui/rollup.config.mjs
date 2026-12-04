@@ -15,5 +15,5 @@ export default createRollupConfig({
     json(),
   ],
   srcPath: fileURLToPath(new URL('./src', import.meta.url)),
-  external: ['overlay-kit'],
+  external: ['overlay-kit', 'react-hot-toast'],
 });

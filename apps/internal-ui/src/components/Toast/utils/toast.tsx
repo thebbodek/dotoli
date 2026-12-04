@@ -1,14 +1,24 @@
-import { Toast, TOAST_TYPES, ToastProps } from '@bbodek/internal-ui';
 import { default as toastBase, ToastOptions } from 'react-hot-toast';
 
-import { CreateToastOption, ToastOption } from '@/toast/types';
+import {
+  TOAST_ARIA_PROPS,
+  TOAST_DEFAULT_DURATION,
+  TOAST_POSITION,
+  TOAST_TYPES,
+} from '@/components/Toast/constants';
+import Toast from '@/components/Toast/Toast';
+import {
+  CreateToastOption,
+  ToastOption,
+  ToastProps,
+} from '@/components/Toast/types';
 
 const { dismiss, dismissAll, custom } = toastBase;
 
 const createToast = ({
   id,
   toasterId,
-  duration = 2000,
+  duration = TOAST_DEFAULT_DURATION,
   useClose,
   onClose,
   ...props
@@ -30,12 +40,9 @@ const createToast = ({
       />
     ),
     {
-      position: 'top-center',
+      position: TOAST_POSITION,
       duration,
-      ariaProps: {
-        role: 'alert',
-        'aria-live': 'assertive',
-      },
+      ariaProps: TOAST_ARIA_PROPS,
       id,
       toasterId,
     },

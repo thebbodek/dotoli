@@ -1,3 +1,5 @@
+import { ColorVariants } from '@/variants';
+
 export const TYPOGRAPHY_ELEMENTS = {
   SPAN: 'span',
   P: 'p',
@@ -26,3 +28,5 @@ export const TYPOGRAPHY_ELEMENTS = {
   DT: 'dt',
   DD: 'dd',
 } as const;
+
+export const HIGHLIGHT_TEXT_DEFAULT_COLOR: ColorVariants = 'primary-06';

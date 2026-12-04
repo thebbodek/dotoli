@@ -1,5 +1,4 @@
-import { SkeletonTheme } from '@bbodek/internal-ui';
-import { Toaster } from '@bbodek/utils';
+import { SkeletonTheme, Toaster } from '@bbodek/internal-ui';
 import { DocsContainer, DocsContainerProps } from '@storybook/blocks';
 import type { Preview, ReactRenderer } from '@storybook/react';
 import { fn } from '@storybook/test';

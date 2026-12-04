@@ -1,5 +1,5 @@
 import { useForm } from '@bbodek/hooks';
-import { toast } from '@bbodek/utils';
+import { toast } from '@bbodek/internal-ui';
 import { useState } from 'react';
 
 import { FormContentFields } from '@/stories/internal-ui/shared/types';

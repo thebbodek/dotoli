@@ -1,5 +1,10 @@
-import { Button, InfoDialog, Toast } from '@bbodek/internal-ui';
-import { CreateToastOption, toast } from '@bbodek/utils';
+import {
+  Button,
+  CreateToastOption,
+  InfoDialog,
+  Toast,
+  toast,
+} from '@bbodek/internal-ui';
 import type { Meta, StoryObj } from '@storybook/react';
 import { overlay } from 'overlay-kit';
 import { Toaster } from 'react-hot-toast';

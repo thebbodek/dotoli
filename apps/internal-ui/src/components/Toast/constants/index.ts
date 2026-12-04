@@ -30,3 +30,21 @@ export const TOAST_TYPE_ACTION_BUTTON_THEME: Record<
   [TOAST_TYPES.WARNING]: 'yellow',
   [TOAST_TYPES.ERROR]: 'red',
 };
+
+export const TOAST_DEFAULT_DURATION = 2000;
+
+export const TOAST_POSITION = 'top-center';
+
+export const TOAST_ARIA_PROPS = {
+  role: 'alert',
+  'aria-live': 'assertive',
+} as const;
+
+export const TOASTER_CONTAINER_CLASS_NAME = 'toaster';
+
+export const TOASTER_CONTAINER_STYLE = {
+  top: 20,
+  left: 20,
+  bottom: 20,
+  right: 20,
+} as const;

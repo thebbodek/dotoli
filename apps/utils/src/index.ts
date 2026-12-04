@@ -11,13 +11,12 @@ export * from '@/extractExt';
 export * from '@/extractMimeType';
 export * from '@/getUUID';
 export * from '@/hasUserAgent';
-export * from '@/highlightText';
 export * from '@/mergeRefs';
 export * from '@/parseExt';
 export * from '@/removeExt';
+export * from '@/splitHighlightText';
 export * from '@/storage';
 export * from '@/toAbstractString';
-export * from '@/toast';
 export * from '@/toPaddedString';
 
 export { ACCEPT_FILE_EXT, ACCEPT_FILES } from '@/shared';

@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { ToastOptions } from 'react-hot-toast';
 
 import { ActionButtonProps } from '@/components/shared';
 import { TOAST_TYPES } from '@/components/Toast/constants';
@@ -19,3 +20,11 @@ export interface ToastProps {
 
 export interface ToastActionButtonProps
   extends Required<Pick<ToastProps, 'actionOption'>> {}
+
+export interface CreateToastOption
+  extends Omit<ToastProps, 'visible' | 'onClose'>,
+    Partial<Pick<ToastProps, 'onClose'>>,
+    Pick<ToastOptions, 'duration' | 'id' | 'toasterId'> {}
+
+export interface ToastOption
+  extends Omit<CreateToastOption, 'type' | 'content'> {}

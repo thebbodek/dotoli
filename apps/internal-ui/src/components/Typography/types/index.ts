@@ -1,3 +1,4 @@
+import { SplitHighlightTextParams } from '@bbodek/utils';
 import { ElementType, HTMLAttributes, RefAttributes } from 'react';
 
 import { TYPOGRAPHY_ELEMENTS } from '@/components/Typography/constants';
@@ -18,4 +19,8 @@ export interface TypographyProps<
   as?: T;
   variant?: TypographyVariants;
   color?: ColorVariants;
+}
+
+export interface HighlightTextParams extends SplitHighlightTextParams {
+  highlightOptions?: Pick<TypographyProps, 'className' | 'color'>;
 }

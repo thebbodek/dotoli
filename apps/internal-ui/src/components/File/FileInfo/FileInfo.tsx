@@ -4,6 +4,7 @@ import { FILE_UPLOAD_STATES } from '@/components/File/constants';
 import FileDescription from '@/components/File/FileInfo/FileDescription';
 import FileTitleActionButton from '@/components/File/FileInfo/FileTitleActionButton';
 import { FileInfoProps } from '@/components/File/FileInfo/types';
+import { toast } from '@/components/Toast';
 import { Typography } from '@/components/Typography';
 
 const FileInfo = ({
@@ -16,6 +17,16 @@ const FileInfo = ({
   useEdit,
   setIsEditing,
 }: FileInfoProps) => {
+  const onUrlCopyClick = () => {
+    if (!url) return;
+
+    clipboard({
+      text: url,
+      onSuccess: () => toast.success('복사되었습니다'),
+      onError: () => toast.error('복사 실패했습니다'),
+    });
+  };
+
   return (
     <div className='in-flex-v-stack min-w-0 shrink grow'>
       <div className='group flex min-w-0 shrink grow gap-x-2'>
@@ -31,7 +42,7 @@ const FileInfo = ({
           <FileTitleActionButton
             disabled={disabled}
             iconKey='link'
-            onClick={() => clipboard({ text: url })}
+            onClick={onUrlCopyClick}
           />
         )}
         {useEdit && state !== FILE_UPLOAD_STATES.ERROR && (

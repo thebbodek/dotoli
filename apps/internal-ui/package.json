@@ -46,6 +46,7 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "overlay-kit": "^1.8.6",
+    "react-hot-toast": "^2.6.0",
     "tailwindcss": "^4"
   },
   "devDependencies": {
@@ -62,6 +63,7 @@
     "eslint-config-next": "^16",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
+    "react-hot-toast": "^2.6.0",
     "rollup": "^4.40.2",
     "rollup-plugin-postcss": "^4.0.2",
     "tailwindcss": "^4",
