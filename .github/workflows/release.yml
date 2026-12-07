@@ -52,6 +52,11 @@ jobs:
           node-version: 22
           cache: 'pnpm'
 
+      # Trusted Publishing(OIDC) 은 npm 11.5.1 이상에서만 동작한다.
+      # Node 22 번들 npm 은 10.x 이고, pnpm 10 의 publish 는 PATH 의 npm 을 그대로 호출한다.
+      - name: Upgrade npm
+        run: npm i -g npm@12
+
       - name: Install dependencies
         run: pnpm release:install
 
@@ -71,13 +76,10 @@ jobs:
           git commit -m "🚀 version changed packages" || echo "No changes to commit"
           git push origin HEAD:main --follow-tags
 
-      - name: Create .npmrc
-        run: echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
-
+      # 인증은 Trusted Publishing(OIDC) 으로 한다. npm 토큰과 .npmrc 를 쓰지 않는다.
+      # 신뢰 대상은 사람이 아니라 thebbodek/dotoli 의 release.yml 이다.
       - name: Publish packages
         id: publish
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           # 기본 셸이 `bash -eo pipefail` 이므로 if/else 로 exit code 를 안전하게 캡처한다.
           if pnpm release > release.log 2>&1; then code=0; else code=$?; fi
@@ -98,7 +100,7 @@ jobs:
 
           if [ "$failed" -eq 1 ]; then
             # 런 상단에 빨간 에러 annotation 표시
-            echo "::error title=npm publish 실패::changeset publish 오류 (exit=${code}). Step Summary/로그 확인 — E404 면 NPM_TOKEN 만료·권한 문제."
+            echo "::error title=npm publish 실패::changeset publish 오류 (exit=${code}). Step Summary/로그 확인. E404 면 Trusted Publisher 설정 불일치 가능."
             # Job Summary 에 결과 + 로그(접기) 노출
             {
               echo "## ❌ npm publish 실패 (exit=${code})"
@@ -113,7 +115,7 @@ jobs:
               echo ""
               echo "</details>"
               echo ""
-              echo "> **E404 (PUT)** 는 대개 \`NPM_TOKEN\` 만료/권한 문제입니다. 토큰 갱신 후 재배포하세요. (복구: docs/release-pipeline.md)"
+              echo "> **E404 (PUT)** 는 대개 Trusted Publisher 설정 불일치입니다. npm 패키지 설정의 org(\`thebbodek\`)·repo(\`dotoli\`)·workflow 파일명(\`release.yml\`, 경로 없이)과 워크플로의 \`id-token: write\` 권한을 확인하세요. (복구: docs/release-pipeline.md)"
             } >> "$GITHUB_STEP_SUMMARY"
           else
             echo "## ✅ npm publish 성공" >> "$GITHUB_STEP_SUMMARY"
