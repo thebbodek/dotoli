@@ -1,5 +1,12 @@
 # @bbodek/hooks
 
+## 0.0.111
+
+### Patch Changes
+
+- Updated dependencies [18c540f]
+  - @bbodek/utils@0.0.108
+
 ## 0.0.110
 
 ### Patch Changes
