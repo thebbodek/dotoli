@@ -30,7 +30,7 @@ publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 
 
 ## 전제 조건
 
-- 러너 npm 이 11.5.1 이상. Node 22 번들 npm 은 10.x 라서 워크플로가 `npm i -g npm@12` 로 올린다
+- 러너 npm 은 11.x 로 고정한다. Node 22 번들 npm 은 10.x 라 OIDC 가 안 되고(11.5.1 이상 필요), npm 12 는 아래 EUNKNOWNCONFIG 때문에 publish 가 깨진다
 - pnpm 10 의 `publish` 는 PATH 의 npm 을 그대로 호출한다. OIDC 교환은 npm 이 한다
 - 워크플로 권한에 `id-token: write`
 - GitHub 호스티드 러너만 지원한다. self-hosted 는 npm 이 받지 않는다
@@ -42,6 +42,10 @@ publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 
 ### E404 (PUT)
 
 대개 Trusted Publisher 설정 불일치다. 패키지가 npm 에 이미 있어도 이 에러가 난다. 확인 순서는 org, repo, workflow 파일명(경로를 붙이지 않았는지), `id-token: write` 권한, `repository.url` 이다.
+
+### EUNKNOWNCONFIG Unknown cli flag: --git-checks
+
+러너 npm 이 12 이상일 때 난다. changesets 는 pnpm 워크스페이스에서 `pnpm publish --no-git-checks` 로 publish 하고, pnpm 10 은 그 플래그를 npm 에 그대로 넘긴다. npm 11 은 경고만 남기지만 npm 12 는 모르는 CLI 플래그를 거절한다. 워크플로의 npm 설치를 11.x 로 되돌린다. pnpm 을 11 이상으로 올리면 publish 가 npm 에 위임되지 않아 이 문제 자체가 없어지는데, 그쪽은 lockfile 마이그레이션이 따라온다.
 
 ### 버전 커밋은 올라갔는데 publish 가 실패
 

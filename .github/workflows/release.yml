@@ -54,8 +54,11 @@ jobs:
 
       # Trusted Publishing(OIDC) 은 npm 11.5.1 이상에서만 동작한다.
       # Node 22 번들 npm 은 10.x 이고, pnpm 10 의 publish 는 PATH 의 npm 을 그대로 호출한다.
+      # npm 12 로 올리면 안 된다. changesets 가 `pnpm publish --no-git-checks` 로 부르고
+      # pnpm 10 이 그 플래그를 npm 에 그대로 넘기는데, npm 12 는 모르는 CLI 플래그를
+      # EUNKNOWNCONFIG 로 거절한다. npm 11 은 경고만 남기고 publish 를 끝낸다.
       - name: Upgrade npm
-        run: npm i -g npm@12
+        run: npm i -g npm@11
 
       - name: Install dependencies
         run: pnpm release:install
