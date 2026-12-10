@@ -16,7 +16,7 @@ publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 
 - Repository: `dotoli`
 - Workflow filename: `release.yml` (경로 없이 파일명만)
 - Environment name: 비움
-- Allowed actions: `npm publish` 체크
+- Allowed actions: `npm publish` 체크 (현재 6개 모두 `npm stage publish` 도 함께 켜져 있다)
 
 대상 패키지는 `@bbodek/biz-ui`, `@bbodek/internal-ui`, `@bbodek/hooks`, `@bbodek/utils`, `@bbodek/eslint-config`, `@bbodek/prettier-config` 여섯 개다.
 
@@ -47,6 +47,10 @@ publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 
 
 러너 npm 이 12 이상일 때 난다. changesets 는 pnpm 워크스페이스에서 `pnpm publish --no-git-checks` 로 publish 하고, pnpm 10 은 그 플래그를 npm 에 그대로 넘긴다. npm 11 은 경고만 남기지만 npm 12 는 모르는 CLI 플래그를 거절한다. 워크플로의 npm 설치를 11.x 로 되돌린다. pnpm 을 11 이상으로 올리면 publish 가 npm 에 위임되지 않아 이 문제 자체가 없어지는데, 그쪽은 lockfile 마이그레이션이 따라온다.
 
+### publish 는 성공했는데 레지스트리에 안 보일 때
+
+`registry.npmjs.org` 메타데이터는 publish 직후 한동안 옛 버전을 그대로 돌려준다. `npm view` 나 레지스트리 JSON 으로 실패를 판단하면 안 된다. 성공 여부는 워크플로의 `Publish packages` 로그와 npmjs.com 패키지 페이지로 본다. changesets 는 성공한 publish 의 npm 출력을 삼키므로, 로그에 npm 쪽 메시지가 없는 것은 정상이다.
+
 ### 버전 커밋은 올라갔는데 publish 가 실패
 
 워크플로는 `changeset version` 결과를 먼저 main 에 push 하고 그 다음에 publish 한다. publish 만 실패하면 npm 에 없는 버전이 main 과 태그에 남는다. 다음 릴리스의 changeset 이 그 버전 위에서 올라가므로, 원인을 고친 뒤 같은 커밋에서 publish 를 다시 돌려 npm 게시본과 main 참조 버전을 맞춘다.
@@ -55,15 +59,15 @@ publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 
 
 OIDC 가 막혀 급히 올려야 하면 메인테이너가 로컬에서 2FA 로 publish 한다. 이 경로는 provenance 가 붙지 않는다. 패키지 설정을 "2FA 요구, 토큰 금지"로 바꾼 뒤에도 이 경로는 열려 있다.
 
-## 토큰 폐기
+## 토큰 폐기 (2026-12-10 완료)
 
-OIDC 로 릴리스가 한두 건 성공한 걸 확인한 뒤에 정리한다.
+OIDC 릴리스가 성공한 걸 확인하고 정리했다. 지금 dotoli 를 npm 에 올릴 수 있는 경로는 `thebbodek/dotoli` 의 release.yml 하나뿐이다.
 
-1. GitHub 레포 시크릿에서 `NPM_TOKEN` 삭제
-2. npmjs.com 에서 해당 granular access token 폐기
-3. 패키지 Settings 의 Publishing access 를 "Require two-factor authentication and disallow tokens" 로 변경
+- GitHub 레포 시크릿 `NPM_TOKEN` 삭제. 남은 시크릿은 `SLACK_WEBHOOK_URL` 뿐이다
+- npm 계정의 granular access token 전부 폐기
+- 패키지 6개의 Publishing access 를 "Require two-factor authentication and disallow bypass 2fa tokens" 로 변경
 
-이 설정은 토큰 인증에만 걸린다. Trusted Publisher 로 들어오는 publish 는 영향을 받지 않는다.
+이 설정은 토큰 인증에만 걸린다. Trusted Publisher 로 들어오는 publish 는 영향을 받지 않는다. 패키지 설정 변경은 저장할 때마다 2FA 를 요구한다.
 
 ## 배경
 
