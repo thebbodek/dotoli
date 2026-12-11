@@ -2,7 +2,7 @@
 
 ## 개요
 
-main 에 changeset 파일(`.changeset/*.md`)이 있는 push 가 들어오면 [.github/workflows/release.yml](../.github/workflows/release.yml) 이 돈다. 순서는 install, build, `changeset version`, 버전 커밋·태그 push, `changeset publish`, Slack 알림이다.
+main 에 changeset 파일(`.changeset/*.md`)이 있는 push 가 들어오면 [.github/workflows/release.yml](../.github/workflows/release.yml) 이 돈다. 순서는 install, build, `changeset version`, 버전 커밋 push, `changeset publish`, 태그 push, Slack 알림이다.
 
 publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 두지 않는다. 워크플로가 GitHub 에서 받은 OIDC 토큰을 npm 이 검증하는데, 검증 대상은 사람 계정이 아니라 레포와 워크플로 파일이다. 그래서 fork 나 다른 레포에서 같은 워크플로를 돌려도 publish 되지 않는다.
 
@@ -35,6 +35,7 @@ publish 인증은 npm Trusted Publishing(OIDC) 을 쓴다. 장기 npm 토큰을 
 - 워크플로 권한에 `id-token: write`
 - GitHub 호스티드 러너만 지원한다. self-hosted 는 npm 이 받지 않는다
 - `actions/setup-node` 에 `registry-url` 을 넣지 않는다. 넣으면 `NODE_AUTH_TOKEN` 이 빈 `.npmrc` 가 깔려서 404 가 난다
+- 버전 태그(`@bbodek/biz-ui@0.0.87` 꼴)는 `changeset publish` 가 만든다. 버전 커밋을 push 하는 시점에는 없으므로 publish 뒤에 `git push origin --tags` 로 따로 올린다. 이걸 빼면 태그가 러너에만 남고 사라진다
 - `release:build` 는 publish 대상 패키지를 전부 빌드한다. 직전 커밋에서 바뀐 패키지만 빌드하면, changeset 이 올리는 패키지와 빌드된 패키지가 어긋나 `dist` 없는 tarball 이 올라갈 수 있다. 무엇을 publish 할지는 changeset 이 정하므로 빌드 범위를 넓혀도 배포 대상은 그대로다
 
 ## 실패 복구

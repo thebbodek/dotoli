@@ -77,7 +77,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
           git commit -m "🚀 version changed packages" || echo "No changes to commit"
-          git push origin HEAD:main --follow-tags
+          git push origin HEAD:main
 
       # 인증은 Trusted Publishing(OIDC) 으로 한다. npm 토큰과 .npmrc 를 쓰지 않는다.
       # 신뢰 대상은 사람이 아니라 thebbodek/dotoli 의 release.yml 이다.
@@ -123,6 +123,13 @@ jobs:
           else
             echo "## ✅ npm publish 성공" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      # 버전 태그는 `changeset version` 이 아니라 `changeset publish` 가 만든다.
+      # 그래서 위 버전 커밋 push 시점에는 아직 없고, publish 뒤에 따로 올려야 원격에 남는다.
+      # publish 가 일부만 성공하면 성공한 패키지 태그만 생기므로, 실패 여부와 무관하게 있는 것만 올린다.
+      - name: Push tags
+        if: always()
+        run: git push origin --tags
 
       - name: Slack notification
         if: always()
