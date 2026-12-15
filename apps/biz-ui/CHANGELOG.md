@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.88
+
+### Patch Changes
+
+- 6ed23da: DOTOLI-373 biz-ui > Calendar > 날짜 라벨 추가
+
 ## 0.0.87
 
 ### Patch Changes
