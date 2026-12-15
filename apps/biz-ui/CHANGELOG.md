@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.89
+
+### Patch Changes
+
+- d33c24b: DOTOLI-373 biz-ui > Calendar > 날짜 라벨 월 제목 간격 조정
+
 ## 0.0.88
 
 ### Patch Changes
