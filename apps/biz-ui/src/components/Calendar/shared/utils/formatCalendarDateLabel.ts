@@ -9,5 +9,9 @@ export const formatCalendarDateLabel = ({
   year,
   month,
   date,
-}: FormatCalendarDateLabelProps) =>
-  `${year}${CALENDAR_YEAR_SUFFIX} ${month}${CALENDAR_MONTH_SUFFIX} ${date}${CALENDAR_DATE_SUFFIX}`;
+  label,
+}: FormatCalendarDateLabelProps) => {
+  const dateLabel = `${year}${CALENDAR_YEAR_SUFFIX} ${month}${CALENDAR_MONTH_SUFFIX} ${date}${CALENDAR_DATE_SUFFIX}`;
+
+  return label ? `${dateLabel} ${label}` : dateLabel;
+};

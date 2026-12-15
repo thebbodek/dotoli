@@ -133,6 +133,11 @@
   --text-caption--font-weight: 600;
   --text-caption--letter-spacing: -0.01em;
 
+  --text-caption-xs: 0.625rem;
+  --text-caption-xs--line-height: 1;
+  --text-caption-xs--font-weight: 500;
+  --text-caption-xs--letter-spacing: -0.01em;
+
   --shadow-4: 0 1px 4px 0 rgb(51 60 81 / 0.12);
   --shadow-8: 0 4px 8px 0 rgb(51 60 81 / 0.12);
   --shadow-12: 0 6px 12px 0 rgb(51 60 81 / 0.1);

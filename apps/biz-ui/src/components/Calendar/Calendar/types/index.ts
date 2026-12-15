@@ -1,5 +1,6 @@
 import { HTMLAttributes } from 'react';
 
+import { CalendarDayButtonProps } from '@/components/Calendar/CalendarDayButton';
 import {
   CalendarMonthValue,
   CalendarWeekStartDay,
@@ -9,12 +10,19 @@ export interface CalendarDateClickProps {
   dateString: string;
 }
 
+export interface CalendarDateLabel
+  extends CalendarDateClickProps,
+    Required<Pick<CalendarDayButtonProps, 'label'>>,
+    Pick<CalendarDayButtonProps, 'labelTheme'> {}
+
 export interface CalendarProps
   extends Pick<HTMLAttributes<HTMLDivElement>, 'className'> {
   months: readonly CalendarMonthValue[];
   selectedDates?: readonly string[];
   holidays?: readonly string[];
   disabledDates?: readonly string[];
+  /** 하나라도 있으면 모든 칸에 라벨 자리를 둬서 숫자 높이를 맞춘다 */
+  dateLabels?: readonly CalendarDateLabel[];
   useRange?: boolean;
   weekStartDay?: CalendarWeekStartDay;
   onDateClick?: (props: CalendarDateClickProps) => void;
@@ -31,6 +39,7 @@ export interface CalendarMonthProps
     Required<Pick<CalendarProps, 'weekStartDay'>> {
   holidaySet: ReadonlySet<string>;
   disabledSet: ReadonlySet<string>;
+  dateLabelMap: ReadonlyMap<string, CalendarDateLabel>;
 }
 
 export interface GenerateCalendarMonthWeeksProps

@@ -1,5 +1,6 @@
 import {
   CalendarDayButtonState,
+  CalendarDayLabelEmphasisTheme,
   CalendarDaySelectedType,
 } from '@/components/Calendar/CalendarDayButton/types';
 import { COLOR_VARIANTS, ColorVariants } from '@/variants';
@@ -18,6 +19,12 @@ export const CALENDAR_DAY_BUTTON_STATES = {
   DISABLED: 'disabled',
   DISABLED_HOLIDAY: 'disabledHoliday',
   SELECTED: 'selected',
+} as const;
+
+export const CALENDAR_DAY_LABEL_THEMES = {
+  DEFAULT: 'default',
+  PRIMARY: 'primary',
+  GRAY: 'gray',
 } as const;
 
 export const CALENDAR_DAY_BUTTON_FILLED_SELECTED_TYPES: readonly CalendarDaySelectedType[] =
@@ -58,3 +65,17 @@ export const CALENDAR_DAY_BUTTON_STATE_COLORS: Record<
 };
 
 export const CALENDAR_DAY_BUTTON_DAY_OFFSET_STYLE = 'mb-[-2px]';
+
+export const CALENDAR_DAY_LABEL_EMPHASIS_STATES: readonly CalendarDayButtonState[] =
+  [CALENDAR_DAY_BUTTON_STATES.DEFAULT, CALENDAR_DAY_BUTTON_STATES.HOLIDAY];
+
+export const CALENDAR_DAY_LABEL_EMPHASIS_COLORS: Record<
+  CalendarDayLabelEmphasisTheme,
+  ColorVariants
+> = {
+  [CALENDAR_DAY_LABEL_THEMES.PRIMARY]: COLOR_VARIANTS.BLUE_500,
+  [CALENDAR_DAY_LABEL_THEMES.GRAY]: COLOR_VARIANTS.GRAY_500,
+};
+
+export const CALENDAR_DAY_BUTTON_LABEL_SLOT_STYLE =
+  'flex h-[13px] pb-[3px] whitespace-nowrap';

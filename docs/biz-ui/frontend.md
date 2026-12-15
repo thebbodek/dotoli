@@ -46,15 +46,15 @@
 | 루트 스크립트     | 루트 `package.json`에 `biz` 필터 스크립트 추가 (`in` / `ut` / `hooks` 컨벤션)                                                                             |
 | 스타일 레이어     | `globals.css`가 폰트 import + `base` / `theme` / `safelist` / `utilities` 4개 레이어를 묶고 `@source '../../dist'`로 컴포넌트를 스캔                      |
 | 컬러 토큰         | Figma Color 페이지 기준 `--color-{blue,red,yellow,green,gray}-{50…900}` 50개 + `--color-black` (DOTOLI-234)                                            |
-| 타이포그래피 토큰 | Figma Typography 페이지 기준 `--text-*` 18개. 각 토큰이 `font-size` · `font-weight` · `line-height` · `letter-spacing`을 함께 실어 클래스 하나로 완성 |
+| 타이포그래피 토큰 | Figma Typography 페이지 기준 `--text-*` 19개(DOTOLI-373에서 `caption-xs` 추가). 각 토큰이 `font-size` · `font-weight` · `line-height` · `letter-spacing`을 함께 실어 클래스 하나로 완성 |
 | variants TS 미러  | `COLOR_VARIANTS` · `COLOR_STYLES_MAPPER` · `TYPOGRAPHY_VARIANTS` · `TYPOGRAPHY_STYLES_MAPPER`. `internal-ui`의 명시적 매퍼 패턴을 따름                    |
 | 모바일 유틸리티   | `safe-area-*`, `screen-h`(dvh), `touch-target`(44px), `scroll-{x,y}`, `flex-{v,h}-stack`                                              |
-| safelist          | 런타임 조합 클래스 267개 보존. `hover:` / `focus:` / `active:` variant는 제외                                                                             |
+| safelist          | 런타임 조합 클래스 268개 보존(DOTOLI-373에서 `text-caption-xs` 추가). `hover:` / `focus:` / `active:` variant는 제외                                                                             |
 | Storybook 연동    | `apps/storybook`에 `@bbodek/biz-ui` 워크스페이스 의존 추가, `globals.css`에 `@import '@bbodek/biz-ui/styles'` 한 줄 추가                                  |
 | 컬러 스와치 문서  | `core/biz-ui/Colors` (`Colors.mdx`). `internal-ui`와 동일한 평면 구조                                                                                     |
 | npm 소비자 문서   | `apps/biz-ui/README.md`. 설치 · Tailwind 연결 · WebView viewport · 토큰/유틸 목록                                                                         |
 | `Icon`            | Phosphor 웹폰트 클래스 조합(`ph-{key}` + `ph-{weight}`). 웨이트는 `ICON_WEIGHTS`로 `regular` · `bold` · `fill` 3종만 노출. 기본값 `bold`                  |
-| `Typography`      | `as`로 태그 교체(26종), `variant`로 타이포 토큰 18종, `color`로 컬러 토큰 50종. `color` 미지정 시 `text-inherit`                                          |
+| `Typography`      | `as`로 태그 교체(26종), `variant`로 타이포 토큰 19종, `color`로 컬러 토큰 50종. `color` 미지정 시 `text-inherit`                                          |
 | `Flex`            | `direction` · `align` · `justify` · `gap` · `wrap` · `basis` · `shrink` · `grow` · `flex` · `order`. `gap`은 단일 값 또는 `{ column, row }` 객체         |
 | 프리미티브 스토리 | `core/biz-ui/{Icon,Typography,Flex}`. Icon `Weights` · Typography `Variants`로 토큰 전량을 시각 확인                                                      |
 
@@ -182,7 +182,7 @@ apps/
 │       ├── styles/
 │       │   ├── globals.css         # exports "./styles" 진입점
 │       │   ├── base.css            # @layer base 리셋 + 모바일 대응
-│       │   ├── theme.css           # @theme 토큰 (color 50 / typography 18)
+│       │   ├── theme.css           # @theme 토큰 (color 50 / typography 19)
 │       │   ├── safelist.css        # @source inline
 │       │   └── utilities.css       # @utility *
 │       └── variants/

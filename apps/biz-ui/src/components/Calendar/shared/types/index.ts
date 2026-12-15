@@ -10,6 +10,7 @@ export interface FormatCalendarYearProps
 
 export interface FormatCalendarDateLabelProps extends CalendarMonthValue {
   date: number;
+  label?: string;
 }
 
 export type CalendarWeekStartDay =

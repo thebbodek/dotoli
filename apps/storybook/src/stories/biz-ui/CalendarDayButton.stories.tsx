@@ -1,4 +1,5 @@
 import {
+  CALENDAR_DAY_LABEL_THEMES,
   CALENDAR_DAY_SELECTED_TYPES,
   CalendarDayButton,
   CalendarDayButtonProps,
@@ -51,6 +52,26 @@ const RANGE_SEQUENCE: readonly {
   { date: 18, selectedType: CALENDAR_DAY_SELECTED_TYPES.NONE, isHoliday: true },
 ];
 
+const LABEL_TEXTS = {
+  [CALENDAR_DAY_LABEL_THEMES.DEFAULT]: '공휴일',
+  [CALENDAR_DAY_LABEL_THEMES.PRIMARY]: '오늘',
+  [CALENDAR_DAY_LABEL_THEMES.GRAY]: '해지일',
+};
+
+const LABEL_STATE_COMBINATIONS: readonly {
+  name: string;
+  disabled?: boolean;
+  isHoliday?: boolean;
+  selectedType?: CalendarDaySelectedType;
+}[] = [
+  { name: '기본' },
+  { name: '휴일', isHoliday: true },
+  { name: '비활성', disabled: true },
+  { name: '비활성 휴일', disabled: true, isHoliday: true },
+  { name: '선택', selectedType: CALENDAR_DAY_SELECTED_TYPES.SELECTED },
+  { name: '범위 중간', selectedType: CALENDAR_DAY_SELECTED_TYPES.MIDDLE },
+];
+
 const meta = {
   title: 'core/biz-ui/CalendarDayButton',
   component: CalendarDayButton,
@@ -70,6 +91,20 @@ const meta = {
       },
     },
     isHoliday: { control: 'boolean' },
+    label: { control: 'text' },
+    labelTheme: {
+      control: 'inline-radio',
+      options: Object.values(CALENDAR_DAY_LABEL_THEMES),
+      table: {
+        type: {
+          summary: generateArgTypeSummary({
+            options: Object.values(CALENDAR_DAY_LABEL_THEMES),
+          }),
+        },
+        defaultValue: { summary: CALENDAR_DAY_LABEL_THEMES.DEFAULT },
+      },
+    },
+    hasLabelSlot: { control: 'boolean' },
     disabled: { control: 'boolean' },
     onClick: { action: 'click' },
     onDisabledClick: { action: 'disabledClick' },
@@ -231,6 +266,57 @@ export const Range: Story = {
             onClick={onClick}
           />
         ))}
+      </div>
+    </div>
+  ),
+};
+
+// 라벨 색은 숫자 색을 따르고 primary · gray 만 강조한다. 선택 · 비활성 칸은 강조를 무시하고 상태 색을 쓴다
+export const Label: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ onClick }) => (
+    <div className={LIST_STYLE}>
+      {Object.values(CALENDAR_DAY_LABEL_THEMES).map((labelTheme) => (
+        <div className={GROUP_STYLE} key={labelTheme}>
+          <Typography color='gray-500' variant='label-bold'>
+            {`labelTheme=${labelTheme}`}
+          </Typography>
+          <div className={ROW_STYLE}>
+            {LABEL_STATE_COMBINATIONS.map(
+              ({ name, disabled, isHoliday, selectedType }) => (
+                <div className={CELL_STYLE} key={name}>
+                  <CalendarDayButton
+                    date={DATE}
+                    disabled={disabled}
+                    isHoliday={isHoliday}
+                    label={LABEL_TEXTS[labelTheme]}
+                    labelTheme={labelTheme}
+                    selectedType={selectedType}
+                    onClick={onClick}
+                  />
+                  <Typography color='gray-400' variant='caption'>
+                    {name}
+                  </Typography>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+      ))}
+      <div className={GROUP_STYLE}>
+        <Typography color='gray-500' variant='label-bold'>
+          hasLabelSlot · 라벨 없이 자리만 비움
+        </Typography>
+        <div className={RANGE_ROW_STYLE}>
+          <CalendarDayButton
+            date={14}
+            label={LABEL_TEXTS[CALENDAR_DAY_LABEL_THEMES.PRIMARY]}
+            labelTheme={CALENDAR_DAY_LABEL_THEMES.PRIMARY}
+            onClick={onClick}
+          />
+          <CalendarDayButton date={15} hasLabelSlot onClick={onClick} />
+          <CalendarDayButton date={16} onClick={onClick} />
+        </div>
       </div>
     </div>
   ),

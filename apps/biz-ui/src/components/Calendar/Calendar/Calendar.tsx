@@ -10,6 +10,7 @@ const Calendar = ({
   selectedDates,
   holidays,
   disabledDates,
+  dateLabels,
   useRange = false,
   weekStartDay = CALENDAR_WEEK_START_DAYS.SUNDAY,
   className,
@@ -18,11 +19,15 @@ const Calendar = ({
 }: CalendarProps) => {
   const holidaySet = new Set(holidays);
   const disabledSet = new Set(disabledDates);
+  const dateLabelMap = new Map(
+    dateLabels?.map((dateLabel) => [dateLabel.dateString, dateLabel]),
+  );
 
   return (
     <div className={clsx(className, CALENDAR_BASE_STYLE)}>
       {months.map(({ year, month }) => (
         <CalendarMonth
+          dateLabelMap={dateLabelMap}
           disabledSet={disabledSet}
           holidaySet={holidaySet}
           key={`${year}-${month}`}

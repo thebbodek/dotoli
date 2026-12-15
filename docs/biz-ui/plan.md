@@ -334,6 +334,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 고객앱 하단 탭을 당분간 「주문 · 내정보」 두 탭으로 가기로 하면서(12/03 사용자 결정, 거래내역은 ver2 범위) 나온 작업입니다(12/03 발행, 에픽 DOTOLI-212 · Sprint 13). 시안은 `1XFNe18voQAN71SyqCl4qV` V1-4 `830:129`입니다.
 
+### biz-ui 달력 날짜 라벨
+
+- [x] DOTOLI-373 biz-ui > Calendar > 날짜 라벨 추가
+
+달력에 오늘 표시가 없다는 문제에서 시작해, 오늘 · 해지일 · 공휴일 이름을 날짜 아래 라벨 하나로 묶었습니다(12/15 발행, 에픽 DOTOLI-212 · Sprint 14). DS Figma `CalendarDayButton`에 `hasLabel`과 중첩 `CalendarDayLabel`(`1483:1064`)이 생겼습니다.
+
 ---
 
 ## 태스크 상세
@@ -461,6 +467,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-366 | InfoField `value`를 `string`에서 `ReactNode`로 넓힘. 사용처는 비즈파트너 고객앱 주문 관리 변경 이력 카드(BP-204)로, 「5박스 ➔ 4박스」의 바뀐 뒤 값만 `blue-500`으로 칠함. `theme` 축이 없어 `[&_strong]:` 대신 쓰는 쪽이 `Typography` `color`로 칠함. DOTOLI-362처럼 사용처 없이 열었다가 되돌린 경우와 달리 실제 소비처가 있음. 타입을 넓히기만 해 비파괴 | [components/info.md](./components/info.md) |
 | DOTOLI-368 | OrderNotiCollapse `type`을 `label`(문구) · `theme`(색, `primary` · `yellow` · `red`)으로 나눔. 비즈파트너 고객앱 변경 이력 시안의 세부 유형 라벨용. 긴 유형명 · 등록일시는 말줄임 대신 줄바꿈하고 높이를 `min-h-[62px]`로 늘림. `type`과 관련 상수 · 타입을 지운 파괴적 변경(소비처 고객앱 1곳) | [components/order.md](./components/order.md) |
 | DOTOLI-370 | BottomTab에 `hiddenValues`(`readonly BottomTabValue[]`) 추가. 고객앱이 ver2 전까지 거래내역 탭을 숨기려는 용도로, 시안 `830:162`처럼 남은 탭이 `flex-1`로 폭을 나눔. `hrefs`를 `Partial`로 풀어 숨긴 탭 경로를 빼도 되고, 경로가 없는 탭은 그리지 않음. `value` · `onTabSelect` 타입은 그대로(제네릭으로 좁히는 안은 접음, 12/03 사용자 결정). optional 추가 · 타입 완화라 비파괴 | [components/bottom-tab.md](./components/bottom-tab.md) |
+| DOTOLI-373 | `CalendarDayButton`에 `label` · `labelTheme`(`default` · `primary` · `gray`) · `hasLabelSlot`, `Calendar`에 `dateLabels` 추가. 네이버 캘린더처럼 칸은 48 그대로 두고 숫자를 올려 아래 10px 라벨 자리를 둠. 라벨 색은 숫자 색을 따르고 강조는 기본 · 휴일 상태에서만, 선택은 흰색 · 비활성은 숫자 색. 오늘 판정은 소비 앱. 타이포 토큰 `caption-xs`(10 · 500 · 행간 1) 신설. 라벨이 없으면 기존과 같아 소비 앱 영향 없음 | [components/calendar.md](./components/calendar.md) |
 | DOTOLI-371 | 체크박스 + 인라인 문구 한 줄 `LabelCheckbox` 추가. 소비처는 비즈파트너 고객앱 BP-254 회원 탈퇴 안내 페이지(시안 `877:86`). CLAUDE.md 「폼 컨트롤 공통」 6번대로 `Checkbox`에 `label`을 열지 않고 `CheckboxBase` · `CheckboxIcon`을 조립한 별도 컴포넌트로 뺌. 28px 체크 + 8px + `body-semibold` `gray/700`, 문구 클릭 토글, 히트 영역 확장. DS 라이브러리 심볼 없음. 비파괴 | [components/checkbox.md](./components/checkbox.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.

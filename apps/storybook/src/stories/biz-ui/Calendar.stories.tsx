@@ -1,6 +1,8 @@
 import {
   Calendar,
+  CALENDAR_DAY_LABEL_THEMES,
   CALENDAR_WEEK_START_DAYS,
+  CalendarDateLabel,
   CalendarProps,
   StickyCalendar,
   Typography,
@@ -42,6 +44,36 @@ const WEEK_START_MONTHS = [
 
 const GROUP_STYLE = 'flex-v-stack gap-[8px]';
 
+// 오늘을 2026-12-15 로 고정한다. 오늘 판정은 소비 앱이 하고 라벨로 넘긴다
+const DATE_LABEL_MONTHS = [
+  { year: 2026, month: 12 },
+  { year: 2027, month: 3 },
+];
+
+const DATE_LABEL_HOLIDAYS = ['2026-12-25', '2027-03-01'];
+
+const DATE_LABEL_DISABLED_DATES = Array.from(
+  { length: 14 },
+  (_, index) => `2026-12-${String(index + 1).padStart(2, '0')}`,
+);
+
+const DATE_LABEL_RANGE = ['2026-12-21', '2026-12-23'];
+
+const DATE_LABELS: readonly CalendarDateLabel[] = [
+  {
+    dateString: '2026-12-15',
+    label: '오늘',
+    labelTheme: CALENDAR_DAY_LABEL_THEMES.PRIMARY,
+  },
+  { dateString: '2026-12-25', label: '성탄절' },
+  { dateString: '2027-03-01', label: '삼일절' },
+  {
+    dateString: '2027-03-02',
+    label: '해지일',
+    labelTheme: CALENDAR_DAY_LABEL_THEMES.GRAY,
+  },
+];
+
 const meta = {
   title: 'core/biz-ui/Calendar',
   component: Calendar,
@@ -58,6 +90,7 @@ const meta = {
     selectedDates: { control: 'object' },
     holidays: { control: 'object' },
     disabledDates: { control: 'object' },
+    dateLabels: { control: 'object' },
     useRange: { control: 'boolean' },
     weekStartDay: {
       control: 'inline-radio',
@@ -213,6 +246,24 @@ export const WeekStartDay: Story = {
           </div>
         </div>
       ))}
+    </div>
+  ),
+};
+
+// 라벨이 하나라도 있으면 모든 칸 숫자가 위로 올라가, 라벨 없는 칸 · 선택 범위 · 비활성 칸과 섞여도 높이가 맞는다
+export const DateLabels: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ onDateClick }) => (
+    <div className={SCREEN_STYLE}>
+      <Calendar
+        dateLabels={DATE_LABELS}
+        disabledDates={DATE_LABEL_DISABLED_DATES}
+        holidays={DATE_LABEL_HOLIDAYS}
+        months={DATE_LABEL_MONTHS}
+        selectedDates={DATE_LABEL_RANGE}
+        useRange
+        onDateClick={onDateClick}
+      />
     </div>
   ),
 };
