@@ -536,7 +536,7 @@ return (
 
   **바뀌는 것은 앞 빈 칸 수 하나입니다.** `(1일의 day() − 시작 인덱스 + 7) % 7`이고, 주말 판정(`isWeekend`)은 원래 `day()`로 날짜에서 정하므로 열 위치와 상관없이 맞습니다. 머리글 순서는 [`StickyCalendar`](#stickycalendar)가 같은 값을 받아 돌립니다. 둘을 같이 쓰는 [`CalendarBottomSheet`](#calendarbottomsheet)는 값을 한 번만 받아 양쪽에 내립니다.
 
-- **날짜 라벨은 `dateLabels`로 받습니다 (DOTOLI-373).** `[{ dateString, label, labelTheme? }]`를 `Map`으로 바꿔 칸마다 찾습니다. 오늘이 언제인지, 해지일이 언제인지는 소비 앱이 정하고 DS는 그리기만 합니다(`holidays` · `disabledDates`와 같은 분업). **라벨이 하나라도 있으면 모든 칸에 `hasLabelSlot`을 켭니다.** 그래야 라벨 있는 칸과 없는 칸의 숫자 높이가 같습니다. 달마다 따로 판단하지 않고 달력 전체 기준이라, 라벨 없는 달도 숫자가 올라간 채로 그려집니다. 라벨 문구는 `formatCalendarDateLabel`에 넘겨 `aria-label` 끝에 붙입니다. 라벨 자리를 두면 숫자가 6.5 올라가 월 제목과 첫 주가 붙어 보여서, 이때만 주 묶음에 `mt-[4px]`(`CALENDAR_WEEKS_LABEL_SLOT_STYLE`)을 줍니다. 월 블록 안쪽 여백이라 블록 위치를 재서 스크롤하는 소비 앱 effect에는 영향이 없습니다.
+- **날짜 라벨은 `dateLabels`로 받습니다 (DOTOLI-373).** `[{ dateString, label, labelTheme? }]`를 `Map`으로 바꿔 칸마다 찾습니다. 오늘이 언제인지, 해지일이 언제인지는 소비 앱이 정하고 DS는 그리기만 합니다(`holidays` · `disabledDates`와 같은 분업). **라벨이 하나라도 있으면 모든 칸에 `hasLabelSlot`을 켭니다.** 그래야 라벨 있는 칸과 없는 칸의 숫자 높이가 같습니다. 달마다 따로 판단하지 않고 달력 전체 기준이라, 라벨 없는 달도 숫자가 올라간 채로 그려집니다. 라벨 문구는 `formatCalendarDateLabel`에 넘겨 `aria-label` 끝에 붙입니다. 라벨 자리를 두면 숫자가 6.5 올라가 월 제목과 첫 주가 붙어 보여서, 이때만 주 묶음에 `mt-[6px]`(`CALENDAR_WEEKS_LABEL_SLOT_STYLE`)을 줘서 제목과 숫자 사이를 라벨 없는 달력과 같은 12로 맞춥니다. 월 블록 안쪽 여백이라 블록 위치를 재서 스크롤하는 소비 앱 effect에는 영향이 없습니다.
 
 - **격자 시맨틱(`role='grid'`)을 아직 넣지 않았습니다.** [`CalendarDayButton`](#calendardaybutton)에서 미룬 자리인데, **여기서도 넣지 않았습니다** — `role='grid'`는 `row` · `gridcell`과 함께 가야 하고 그러면 `CalendarDayButton`의 `aria-pressed`를 `aria-selected`로 바꿔야 합니다. 요일 헤더를 가진 [`StickyCalendar`](#stickycalendar)까지 한 격자에 들어와야 열 머리가 성립하는데 **그 셋을 함께 감싸는 것은 `CalendarBottomSheet`(DOTOLI-274)**라, 거기서 세 컴포넌트를 한 번에 보고 정합니다.
 
