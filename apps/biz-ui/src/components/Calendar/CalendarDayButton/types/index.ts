@@ -33,8 +33,6 @@ export interface CalendarDayButtonProps
   label?: string;
   /** 기본은 숫자 색. 선택 · 비활성 칸에서는 무시하고 상태 색을 쓴다 */
   labelTheme?: CalendarDayLabelTheme;
-  /** 라벨이 없어도 라벨 자리를 비워 숫자 높이를 맞춘다 */
-  hasLabelSlot?: boolean;
   /** 넘기면 비활성 칸도 탭을 받는다. 네이티브 `disabled` 대신 `aria-disabled` 로 그린다 */
   onDisabledClick?: MouseEventHandler<HTMLButtonElement>;
 }

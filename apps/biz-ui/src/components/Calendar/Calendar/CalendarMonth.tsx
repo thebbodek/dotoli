@@ -1,11 +1,8 @@
-import clsx from 'clsx';
-
 import {
   CALENDAR_EMPTY_DAY_STYLE,
   CALENDAR_MONTH_LABEL_COLOR,
   CALENDAR_MONTH_STYLE,
   CALENDAR_WEEK_STYLE,
-  CALENDAR_WEEKS_LABEL_SLOT_STYLE,
   CALENDAR_WEEKS_STYLE,
 } from '@/components/Calendar/Calendar/constants';
 import { CalendarMonthProps } from '@/components/Calendar/Calendar/types';
@@ -35,7 +32,6 @@ const CalendarMonth = ({
   onDisabledDateClick,
 }: CalendarMonthProps) => {
   const weeks = generateCalendarMonthWeeks({ year, month, weekStartDay });
-  const hasLabelSlot = dateLabelMap.size > 0;
 
   return (
     <div className={CALENDAR_MONTH_STYLE}>
@@ -45,12 +41,7 @@ const CalendarMonth = ({
       >
         {`${formatCalendarYear({ year })} ${month}${CALENDAR_MONTH_SUFFIX}`}
       </Typography>
-      <div
-        className={clsx(
-          CALENDAR_WEEKS_STYLE,
-          hasLabelSlot && CALENDAR_WEEKS_LABEL_SLOT_STYLE,
-        )}
-      >
+      <div className={CALENDAR_WEEKS_STYLE}>
         {weeks.map((week, weekIndex) => (
           <div className={CALENDAR_WEEK_STYLE} key={weekIndex}>
             {week.map((cell, cellIndex) => {
@@ -81,7 +72,6 @@ const CalendarMonth = ({
                   })}
                   date={cell.date}
                   disabled={disabledSet.has(cell.dateString)}
-                  hasLabelSlot={hasLabelSlot}
                   isHoliday={cell.isWeekend || holidaySet.has(cell.dateString)}
                   key={cell.dateString}
                   label={dateLabel?.label}

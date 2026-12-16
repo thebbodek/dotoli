@@ -5,6 +5,7 @@ import {
   CALENDAR_DAY_BUTTON_CURSOR_STYLES,
   CALENDAR_DAY_BUTTON_DAY_OFFSET_STYLE,
   CALENDAR_DAY_BUTTON_LABEL_SLOT_STYLE,
+  CALENDAR_DAY_BUTTON_LAYOUT_STYLES,
   CALENDAR_DAY_BUTTON_SELECTED_TYPE_STYLES,
   CALENDAR_DAY_BUTTON_STATE_COLORS,
   CALENDAR_DAY_BUTTON_STATES,
@@ -25,7 +26,6 @@ const CalendarDayButton = ({
   isHoliday = false,
   label,
   labelTheme,
-  hasLabelSlot = false,
   disabled = false,
   className,
   'aria-label': ariaLabel,
@@ -36,7 +36,6 @@ const CalendarDayButton = ({
   const isDisabledClickable = disabled && !!onDisabledClick;
   const hasDay = !!day;
   const hasDate = date !== undefined;
-  const isLabelSlotVisible = !hasDay && (hasLabelSlot || !!label);
   const state = resolveCalendarDayButtonState({
     disabled,
     isHoliday,
@@ -54,6 +53,9 @@ const CalendarDayButton = ({
       className={clsx(
         className,
         CALENDAR_DAY_BUTTON_BASE_STYLE,
+        hasDay
+          ? CALENDAR_DAY_BUTTON_LAYOUT_STYLES.WITH_DAY
+          : CALENDAR_DAY_BUTTON_LAYOUT_STYLES.DATE_ONLY,
         CALENDAR_DAY_BUTTON_SELECTED_TYPE_STYLES[selectedType],
         disabled
           ? CALENDAR_DAY_BUTTON_CURSOR_STYLES.DISABLED
@@ -80,7 +82,7 @@ const CalendarDayButton = ({
           {date}
         </Typography>
       )}
-      {isLabelSlotVisible && (
+      {!hasDay && (
         <span className={CALENDAR_DAY_BUTTON_LABEL_SLOT_STYLE} aria-hidden>
           {label && (
             <Typography

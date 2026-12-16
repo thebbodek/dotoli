@@ -104,7 +104,6 @@ const meta = {
         defaultValue: { summary: CALENDAR_DAY_LABEL_THEMES.DEFAULT },
       },
     },
-    hasLabelSlot: { control: 'boolean' },
     disabled: { control: 'boolean' },
     onClick: { action: 'click' },
     onDisabledClick: { action: 'disabledClick' },
@@ -305,7 +304,7 @@ export const Label: Story = {
       ))}
       <div className={GROUP_STYLE}>
         <Typography color='gray-500' variant='label-bold'>
-          hasLabelSlot · 라벨 없이 자리만 비움
+          라벨 있는 칸 · 없는 칸 · 요일 칸
         </Typography>
         <div className={RANGE_ROW_STYLE}>
           <CalendarDayButton
@@ -314,8 +313,8 @@ export const Label: Story = {
             labelTheme={CALENDAR_DAY_LABEL_THEMES.PRIMARY}
             onClick={onClick}
           />
-          <CalendarDayButton date={15} hasLabelSlot onClick={onClick} />
-          <CalendarDayButton date={16} onClick={onClick} />
+          <CalendarDayButton date={15} onClick={onClick} />
+          <CalendarDayButton date={16} day='수' onClick={onClick} />
         </div>
       </div>
     </div>

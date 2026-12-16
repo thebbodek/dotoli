@@ -35,7 +35,12 @@ export const CALENDAR_DAY_BUTTON_FILLED_SELECTED_TYPES: readonly CalendarDaySele
   ];
 
 export const CALENDAR_DAY_BUTTON_BASE_STYLE =
-  'flex-v-stack-center size-[48px] shrink-0 transition-colors';
+  'flex-v-stack items-center size-[48px] shrink-0 transition-colors';
+
+export const CALENDAR_DAY_BUTTON_LAYOUT_STYLES = {
+  WITH_DAY: 'justify-center',
+  DATE_ONLY: 'pt-[6px]',
+} as const;
 
 export const CALENDAR_DAY_BUTTON_CURSOR_STYLES = {
   ENABLED: 'cursor-pointer',

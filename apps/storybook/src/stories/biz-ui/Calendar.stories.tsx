@@ -47,6 +47,7 @@ const GROUP_STYLE = 'flex-v-stack gap-[8px]';
 // 오늘을 2026-12-15 로 고정한다. 오늘 판정은 소비 앱이 하고 라벨로 넘긴다
 const DATE_LABEL_MONTHS = [
   { year: 2026, month: 12 },
+  { year: 2027, month: 1 },
   { year: 2027, month: 3 },
 ];
 
@@ -250,20 +251,33 @@ export const WeekStartDay: Story = {
   ),
 };
 
-// 라벨이 하나라도 있으면 모든 칸 숫자가 위로 올라가, 라벨 없는 칸 · 선택 범위 · 비활성 칸과 섞여도 높이가 맞는다
+// 2027년 1월은 라벨이 없다. 라벨 유무와 상관없이 숫자 높이가 같은지 본다
+// 첫 탭은 시작일, 다음 탭은 종료일, 그다음 탭부터 새로 고른다
 export const DateLabels: Story = {
   parameters: { controls: { disable: true } },
-  render: ({ onDateClick }) => (
-    <div className={SCREEN_STYLE}>
-      <Calendar
-        dateLabels={DATE_LABELS}
-        disabledDates={DATE_LABEL_DISABLED_DATES}
-        holidays={DATE_LABEL_HOLIDAYS}
-        months={DATE_LABEL_MONTHS}
-        selectedDates={DATE_LABEL_RANGE}
-        useRange
-        onDateClick={onDateClick}
-      />
-    </div>
-  ),
+  render: ({ onDateClick }) => {
+    const [selectedDates, setSelectedDates] =
+      useState<string[]>(DATE_LABEL_RANGE);
+
+    const onRangeDateClick = ({ dateString }: { dateString: string }) => {
+      onDateClick?.({ dateString });
+      setSelectedDates((prev) =>
+        prev.length === 1 ? [prev[0], dateString].sort() : [dateString],
+      );
+    };
+
+    return (
+      <div className={SCREEN_STYLE}>
+        <Calendar
+          dateLabels={DATE_LABELS}
+          disabledDates={DATE_LABEL_DISABLED_DATES}
+          holidays={DATE_LABEL_HOLIDAYS}
+          months={DATE_LABEL_MONTHS}
+          selectedDates={selectedDates}
+          useRange
+          onDateClick={onRangeDateClick}
+        />
+      </div>
+    );
+  },
 };

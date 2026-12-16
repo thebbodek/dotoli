@@ -60,7 +60,7 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | `selectedType` | `none` · `selected` · `start` · `middle` · `end` | 그대로 prop                       |
 | `disabled`     | `false` · `true`                                 | HTML 속성 그대로                  |
 | `isHoliday`    | `false` · `true`                                 | 그대로 prop                       |
-| `hasLabel`     | `false` · `true` (`dateOnly`만)                  | `hasLabelSlot` · `label` prop (DOTOLI-373) |
+| `hasLabel`     | `false` · `true` (`dateOnly`만)                  | `label` 유무 (DOTOLI-373 · 374)    |
 
 세트에 심볼이 **19개**뿐이라 4축의 전체 조합(3 × 5 × 2 × 2 = 60)이 다 그려져 있지 않습니다. 빠진 것은 아래 「그려지지 않은 조합」에 정리했습니다.
 
@@ -69,9 +69,9 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | 항목   | 값                                                        |
 | ------ | --------------------------------------------------------- |
 | 크기   | 48 × 48 → `size-[48px]` (전 조합 동일)                     |
-| 정렬   | `flex-v-stack-center`                                      |
+| 정렬   | `day` 있음: 세로 가운데. `dateOnly`: 위 정렬 + `pt-[6px]` (DOTOLI-374) |
 | 두 줄 간격 | 요일 아래 **-2** → `mb-[-2px]` (`dayDate`에서만)        |
-| 라벨 자리 | `caption-xs` 10 + 아래 여백 3 → `h-[13px] pb-[3px]`, 숫자와 간격 0 (`dateOnly`에서만, DOTOLI-373) |
+| 라벨 자리 | `caption-xs` 10 + 아래 여백 3 → `h-[13px] pb-[3px]`, 숫자와 간격 0. `dateOnly`에 항상 둠 (DOTOLI-374) |
 
 #### 타이포 — 마지막 줄만 굵어집니다
 
@@ -108,9 +108,9 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 
 바인딩된 hex가 전부 기존 토큰과 일치해 **신규 토큰이 없습니다** — `#101828` `black` · `#bd2222` `red-600` · `#aeb5c6` `gray-400` · `#f6aeae` `red-200` · `#3182f6` `blue-500` · `#ebf3ff` `blue-100` · `--radius-6`.
 
-#### 날짜 라벨 (DOTOLI-373)
+#### 날짜 라벨 (DOTOLI-373 · 374)
 
-Figma에서 `hasLabel`을 켜면 숫자 아래에 10px 라벨 자리가 생기고, 숫자와 라벨 묶음이 칸 가운데로 갑니다. 숫자는 y 6, 라벨은 y 29입니다. 끄면 숫자만 남아 지금처럼 y 12.5입니다. 문구와 색은 중첩 컴포넌트 `CalendarDayLabel`(`1483:1064`)이 맡습니다.
+`dateOnly` 칸은 위 정렬에 paddingTop 6을 주고 숫자(23) 아래에 `labelSlot`(48×13)을 늘 둡니다. 숫자는 라벨 유무 · 선택 여부와 상관없이 y 6, 라벨은 y 29입니다. `hasLabel`은 슬롯 안 라벨 글자만 켜고 끕니다(12/16 개편, 코드 기준. Figma `106:419`는 paddingTop 12.5로 고쳐져 있어 6으로 맞춰야 함). 문구와 색은 중첩 컴포넌트 `CalendarDayLabel`(`1483:1064`)이 맡습니다.
 
 | `CalendarDayLabel` theme | 색 | 누가 고르나 |
 | ------------------------ | -- | ----------- |
@@ -152,11 +152,13 @@ Figma에서 `hasLabel`을 켜면 숫자 아래에 10px 라벨 자리가 생기�
 
 - **크기를 `size-[48px]`로 고정했습니다.** 380 폭에서 7열이면 `48 × 7 = 336`이라 좌우 20 여백(340)에 들어맞습니다. [`StickyCalendar`](#stickycalendar)의 요일 셀도 같은 48이라 열이 맞습니다.
 
-- **오늘 표시를 별도 축이 아니라 날짜 라벨의 한 경우로 풀었습니다 (DOTOLI-373).** 처음에는 internal-ui `TODAY` 같은 `today` 축을 검토했는데, 주문 앱에 오늘 말고도 해지일 · 공휴일 이름처럼 날짜 아래 글자를 붙일 자리가 있어 라벨 하나로 묶었습니다. 오늘은 `label='오늘'` · `labelTheme='primary'`입니다. 배치는 네이버 캘린더처럼 칸 크기는 그대로 두고 숫자를 올린 뒤 아래에 라벨 자리를 비워 둡니다. absolute나 translate 없이 세로 flex로 쌓습니다.
+- **오늘 표시를 별도 축이 아니라 날짜 라벨의 한 경우로 풀었습니다 (DOTOLI-373).** 처음에는 internal-ui `TODAY` 같은 `today` 축을 검토했는데, 주문 앱에 오늘 말고도 해지일 · 공휴일 이름처럼 날짜 아래 글자를 붙일 자리가 있어 라벨 하나로 묶었습니다. 오늘은 `label='오늘'` · `labelTheme='primary'`입니다. absolute나 translate 없이 세로 flex로 쌓습니다.
+
+  **숫자는 라벨이 없어도 늘 올려 둡니다 (DOTOLI-374).** 네이버 캘린더 방식입니다. 라벨 없는 칸 · 라벨 없이 선택된 칸 · 라벨이 하나도 없는 달력도 숫자가 같은 높이에 있습니다. DOTOLI-373은 달력에 라벨이 있을 때만 숫자를 올려서, 라벨을 쓰는 달력과 안 쓰는 달력의 숫자 높이가 달랐습니다. 숫자를 가운데(12.5)에 고정하는 안도 해 봤는데, 라벨이 칸 아래 가장자리에 2.3만 남기고 붙어서 접었습니다(12/16 사용자 결정). `day`가 있는 칸은 라벨을 그리지 않으므로 가운데 정렬 그대로입니다.
 
   **라벨 색은 숫자 색을 따르고 `primary` · `gray`만 강조합니다.** 강조는 `default` · `holiday` 상태(범위 `middle` 포함)에서만 먹고, 선택 칸(`selected` · `start` · `end`)은 흰색, 비활성 칸은 숫자의 비활성 색을 씁니다. Figma에서는 디자이너가 선택 칸 인스턴스에 `primary`를 직접 고르면 파랑으로 보이는데, 그 우선순위는 Figma가 막을 수 없어 코드에서만 상태 색이 이깁니다. 규칙은 `resolveCalendarDayLabelColor` 한 곳에 있습니다.
 
-  **`hasLabelSlot`은 라벨이 없는 칸도 자리를 비우게 합니다.** Figma 속성 이름은 `hasLabel`인데, 코드에서는 켜도 라벨이 없을 수 있어 「자리」라는 뜻이 드러나게 `hasLabelSlot`으로 바꿨습니다. 한 주에 라벨 있는 칸과 없는 칸이 섞이면 숫자 높이가 갈리기 때문이고, [`Calendar`](#calendar)는 라벨이 하나라도 있으면 모든 칸에 켭니다. 라벨은 `day`가 없는 칸(`dateOnly`)에서만 그립니다. Figma 라벨 심볼이 `dateOnly`에만 있습니다.
+  **Figma `hasLabel`은 prop으로 열지 않고 `label` 유무로 파생합니다.** DOTOLI-373에서 연 `hasLabelSlot`(라벨 없이 자리만 비움)은 자리가 늘 있게 되면서 할 일이 없어져 DOTOLI-374에서 지웠습니다. 라벨은 `day`가 없는 칸(`dateOnly`)에서만 그립니다. Figma 라벨 심볼이 `dateOnly`에만 있습니다.
 
   **라벨 글자는 `aria-hidden`입니다.** 버튼의 `aria-label`이 자식 글자를 덮어쓰므로, 라벨 내용은 `aria-label`에 붙여서 전합니다(`Calendar`가 「2026년 12월 15일 오늘」로 조립). `CalendarDayButton`을 단독으로 쓰는 소비자도 같은 방식으로 `aria-label`에 라벨 문구를 넣어야 합니다.
 
@@ -175,7 +177,6 @@ Figma에서 `hasLabel`을 켜면 숫자 아래에 10px 라벨 자리가 생기�
 | `onDisabledClick` |   | —          | 비활성 칸 탭. 넘기면 `aria-disabled`로 그림 (DOTOLI-360) |
 | `label`        |      | —          | 숫자 아래 10px 라벨. `dateOnly`에서만 그림 (DOTOLI-373). 단독으로 쓸 때는 `aria-label`에도 라벨 문구를 넣음 |
 | `labelTheme`   |      | `'default'` | `'default'`(숫자 색) · `'primary'` · `'gray'`. 선택 · 비활성 칸에서는 무시 |
-| `hasLabelSlot` |      | `false`    | 라벨이 없어도 라벨 자리를 비움. Figma 속성 `hasLabel`     |
 | `className`    |      | —          | 버튼에 적용                                              |
 
 ```tsx
@@ -193,7 +194,7 @@ Figma에서 `hasLabel`을 켜면 숫자 아래에 10px 라벨 자리가 생기�
 <CalendarDayButton date={14} selectedType='middle' onClick={select} />
 <CalendarDayButton date={15} selectedType='end' onClick={select} />
 
-// 날짜 라벨 — 오늘은 primary, 나머지 칸은 hasLabelSlot으로 높이만 맞춤
+// 날짜 라벨 — 오늘은 primary. 라벨 없는 칸도 숫자 높이가 같음
 <CalendarDayButton
   aria-label='2026년 12월 15일 오늘'
   date={15}
@@ -201,7 +202,7 @@ Figma에서 `hasLabel`을 켜면 숫자 아래에 10px 라벨 자리가 생기�
   labelTheme='primary'
   onClick={select}
 />
-<CalendarDayButton date={16} hasLabelSlot onClick={select} />
+<CalendarDayButton date={16} onClick={select} />
 ```
 
 ### 디자인 확인 필요
@@ -227,7 +228,7 @@ Figma에서 `hasLabel`을 켜면 숫자 아래에 10px 라벨 자리가 생기�
 | `States`  | `selectedType` 5행 × (비활성 · 휴일) 4열. **비활성 + 휴일이 타입마다 갈리는 자리** |
 | `Range`   | 7일을 붙여 놓고 **`start`~`end` 띠가 끊기지 않는지** — `middle`만 각진 이유 |
 | `DisabledClick` | 같은 비활성 칸에 `onDisabledClick` 유무만 바꿔, 색은 같고 탭만 받는지 |
-| `Label`   | `labelTheme` 3행 × 상태 6열. **선택 칸은 흰색, 비활성 칸은 숫자 색으로 강조가 꺼지는지**. 마지막 줄은 `hasLabelSlot`으로 자리만 비운 칸 |
+| `Label`   | `labelTheme` 3행 × 상태 6열. **선택 칸은 흰색, 비활성 칸은 숫자 색으로 강조가 꺼지는지**. 마지막 줄은 라벨 있는 칸 · 없는 칸 · 요일 칸을 붙여 숫자 높이 비교 |
 
 ---
 
@@ -536,7 +537,7 @@ return (
 
   **바뀌는 것은 앞 빈 칸 수 하나입니다.** `(1일의 day() − 시작 인덱스 + 7) % 7`이고, 주말 판정(`isWeekend`)은 원래 `day()`로 날짜에서 정하므로 열 위치와 상관없이 맞습니다. 머리글 순서는 [`StickyCalendar`](#stickycalendar)가 같은 값을 받아 돌립니다. 둘을 같이 쓰는 [`CalendarBottomSheet`](#calendarbottomsheet)는 값을 한 번만 받아 양쪽에 내립니다.
 
-- **날짜 라벨은 `dateLabels`로 받습니다 (DOTOLI-373).** `[{ dateString, label, labelTheme? }]`를 `Map`으로 바꿔 칸마다 찾습니다. 오늘이 언제인지, 해지일이 언제인지는 소비 앱이 정하고 DS는 그리기만 합니다(`holidays` · `disabledDates`와 같은 분업). **라벨이 하나라도 있으면 모든 칸에 `hasLabelSlot`을 켭니다.** 그래야 라벨 있는 칸과 없는 칸의 숫자 높이가 같습니다. 달마다 따로 판단하지 않고 달력 전체 기준이라, 라벨 없는 달도 숫자가 올라간 채로 그려집니다. 라벨 문구는 `formatCalendarDateLabel`에 넘겨 `aria-label` 끝에 붙입니다. 라벨 자리를 두면 숫자가 6.5 올라가 월 제목과 첫 주가 붙어 보여서, 이때만 주 묶음에 `mt-[6px]`(`CALENDAR_WEEKS_LABEL_SLOT_STYLE`)을 줘서 제목과 숫자 사이를 라벨 없는 달력과 같은 12로 맞춥니다. 월 블록 안쪽 여백이라 블록 위치를 재서 스크롤하는 소비 앱 effect에는 영향이 없습니다.
+- **날짜 라벨은 `dateLabels`로 받습니다 (DOTOLI-373).** `[{ dateString, label, labelTheme? }]`를 `Map`으로 바꿔 칸마다 찾습니다. 오늘이 언제인지, 해지일이 언제인지는 소비 앱이 정하고 DS는 그리기만 합니다(`holidays` · `disabledDates`와 같은 분업). 라벨 문구는 `formatCalendarDateLabel`에 넘겨 `aria-label` 끝에 붙입니다. 숫자가 늘 올라가 있으므로([`CalendarDayButton`](#calendardaybutton) 「구현 결정」) 주 묶음에 `mt-[6px]`을 늘 줘서 월 제목과 숫자 사이를 12로 둡니다. DOTOLI-373은 라벨이 있을 때만 거는 `CALENDAR_WEEKS_LABEL_SLOT_STYLE`이었고 DOTOLI-374에서 `CALENDAR_WEEKS_STYLE`에 합쳤습니다. 월 블록 안쪽 여백이라 블록 위치를 재서 스크롤하는 소비 앱 effect에는 영향이 없습니다.
 
 - **격자 시맨틱(`role='grid'`)을 아직 넣지 않았습니다.** [`CalendarDayButton`](#calendardaybutton)에서 미룬 자리인데, **여기서도 넣지 않았습니다** — `role='grid'`는 `row` · `gridcell`과 함께 가야 하고 그러면 `CalendarDayButton`의 `aria-pressed`를 `aria-selected`로 바꿔야 합니다. 요일 헤더를 가진 [`StickyCalendar`](#stickycalendar)까지 한 격자에 들어와야 열 머리가 성립하는데 **그 셋을 함께 감싸는 것은 `CalendarBottomSheet`(DOTOLI-274)**라, 거기서 세 컴포넌트를 한 번에 보고 정합니다.
 
@@ -550,7 +551,7 @@ return (
 | `weekStartDay`  |      | `'sunday'` | 주 시작 요일. `CALENDAR_WEEK_START_DAYS`. 앞 빈 칸 수가 바뀜 |
 | `holidays`      |      | —       | `'YYYY-MM-DD'` 배열. **평일 공휴일만** — 주말은 컴포넌트가 스스로 칠함 |
 | `disabledDates` |      | —       | `'YYYY-MM-DD'` 배열                                          |
-| `dateLabels`    |      | —       | `[{ dateString, label, labelTheme? }]`. 하나라도 있으면 모든 칸에 라벨 자리 (DOTOLI-373) |
+| `dateLabels`    |      | —       | `[{ dateString, label, labelTheme? }]` (DOTOLI-373) |
 | `onDateClick`   |      | —       | `({ dateString }) => void`                                   |
 | `onDisabledDateClick` | | —     | `disabledDates` 칸 탭. `({ dateString }) => void`. 없으면 비활성 칸은 탭을 안 받음 (DOTOLI-360) |
 | `className`     |      | —       | 바깥 스택에 적용                                              |
