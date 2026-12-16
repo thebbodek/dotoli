@@ -2,7 +2,7 @@
 
 `apps/biz-ui/src/components/ConfirmModal` 구현 기록입니다. 공통 개발 규칙은 [`apps/biz-ui/CLAUDE.md`](../../../apps/biz-ui/CLAUDE.md)를 따르고, 여기에는 이 컴포넌트 고유 사실만 둡니다.
 
-Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-system--BIZpartner?node-id=75-4784&m=dev) (`75:4784`), 심볼 `337:3611`(btn=one) · `337:3612`(btn=two).
+Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-system--BIZpartner?node-id=75-4784&m=dev) (`75:4784`), 심볼 `337:3611`(btn=one) · `337:3612`(btn=two). 세트 `337:3613`에 SLOT `content` · BOOLEAN `hasContent`(기본 `false`)가 있습니다.
 
 **비공개 껍데기 [`Overlay`](./overlay.md)의 첫 실물입니다.** DOTOLI-239가 딤 · 위치 · 스크롤 잠금까지 만들어 두고 소비자 진입점을 남겨 두지 않았는데, 그 진입점이 이번에 생겼습니다.
 
@@ -17,6 +17,7 @@ Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH
 | 축    | Figma 값        | 구현                    |
 | ----- | --------------- | ----------------------- |
 | `btn` | `one` · `two`   | **`cancel` 유무로 흡수** |
+| `hasContent` | `false` · `true` | **`children` 유무로 흡수** |
 
 ## 실측 스펙
 
@@ -26,6 +27,7 @@ Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH
 | 텍스트 영역 | `px-[20px] pt-[24px] pb-[10px]` · `gap-[8px]` · 가운데 정렬 |
 | 제목      | `heading-3-bold` (Bold 24 / lh 1.4 / ls -1%) · `gray/900`. 요소는 기본 `<p>` |
 | 설명      | `body` (Medium 16 / lh 1.45 / ls -3%) · `gray/700`       |
+| 콘텐츠 영역 | `px-[20px] pt-[8px]` · 아래 0 · 세로 `gap-[8px]`. `children`이 있을 때만 |
 | 버튼 영역 | `px-[20px] pt-[12px] pb-[18px]` · `gap-[8px]`             |
 | 버튼      | 각 `flex-1 min-w-0`                                      |
 
@@ -95,11 +97,21 @@ Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH
 
   **`confirm` · `cancel`은 라벨이 아니라 역할 이름입니다.** COM-011이 자리의 역할을 고정하므로 `cancel`은 **하던 것을 버리는 쪽**, `confirm`은 **지키는 쪽**입니다 — 아래 예시의 `cancel={{ label: '삭제' }}`가 어긋난 것으로 보이지만 정책 그대로입니다. **정책이 역할을 고정해 주기 때문에 이 이름이 성립합니다.** 같은 이름을 [`BottomActionBar`](./bottom-action-bar.md)가 쓰다가 DOTOLI-277에서 `action` · `subAction`으로 개명한 것은 **거기에 대응하는 정책이 없어** 왼쪽이 취소·이전·링크로 갈리기 때문입니다.
 
+- **`hasContent`를 `children` 유무로 흡수했습니다.** `btn`과 같은 기준입니다. 켜 놓고 내용을 안 주면 빈 여백 8만 남고, 내용을 주고 안 켜면 조용히 무시됩니다. 두 값이 항상 같이 움직입니다.
+
+  **콘텐츠 영역은 텍스트 영역 밖에 둡니다.** 텍스트 영역의 `text-center` · `whitespace-pre-line`이 상속되면 InfoField의 좌우 정렬이 깨지기 때문입니다. Figma도 슬롯을 텍스트 `Container`의 형제로 뒀습니다. 슬롯 안의 상자(회색 배경 등)는 DS가 그리지 않고 소비자가 넣습니다. Figma 슬롯에 배경이 없어서입니다.
+
 - **`description`이 필수입니다.** 두 심볼과 다른 인스턴스 전부 설명을 갖고 있고, 짧은 인스턴스도 설명이 빠진 것이 아니라 **제목이 1행**이었습니다(위 실측).
 
 - **줄바꿈은 자연 접힘이 기본이고, 소비자가 `\n`으로 끊을 수 있습니다.** Figma 마스터는 제목을 `<p>` 두 개로 **명시적으로 끊어** 뒀는데, 문구가 소비자 값이라 끊는 위치를 DS가 정할 수 없습니다. 그래서 280 폭(320 - 좌우 20)에서 접히는 것을 기본으로 두되, **텍스트 영역에 `whitespace-pre-line`을 걸어** 의도한 위치가 있으면 `\n`으로 넣을 수 있게 했습니다.
 
   `white-space`가 상속되므로 제목·설명이 함께 받습니다 — `text-center`가 이미 같은 자리에 있습니다. 같은 처리를 [`Notification`](./notification.md)의 `description`이 먼저 쓰고 있습니다.
+
+- **`description`은 `ReactNode`입니다.** 처음엔 `string`이었고 DOTOLI-375에서 넓혔습니다. 강조나 링크처럼 글자만으로 안 되는 설명도 자리 · 타이포 · 색은 DS가 들고 내용만 소비자가 조립하게 하려는 것입니다. `children`(콘텐츠 영역)에 설명을 옮겨 넣으면 제목과의 간격이 8에서 18로 벌어지고 정렬이 왼쪽으로 바뀌어, 설명 대체로 쓰지 않습니다.
+
+  **`<span>` 안에 들어가므로 인라인 요소만 넘깁니다.** `<div>` · `<p>`를 넣으면 HTML 중첩이 깨집니다. 블록이 필요하면 `children`으로 갑니다.
+
+  **강조 시각은 정하지 않았습니다.** Figma 설명에 강조 예시가 없어서 `[&_strong]:`을 걸지 않았고, 맨몸 `<strong>`은 preflight `bolder`로 굵기만 한 단계 오릅니다. `theme`이 없어 색이 파생될 곳도 없습니다.
 
 - **`gap`을 조건 없이 겁니다.** `cancel`이 없으면 버튼이 하나라 gap이 렌더에 드러나지 않습니다 — `FloatingPill`의 「자식이 하나면 gap이 무효라 `hasIcon`으로 가를 이유가 없다」와 같은 판단입니다.
 
@@ -112,9 +124,10 @@ Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH
 | `isOpen`      | ✅   | —          | `false`면 언마운트                             |
 | `title`       | ✅   | —          | 접근성 이름. 요소는 `titleAs`, `\n`으로 줄바꿈 |
 | `titleAs`     |      | `'p'`      | `'p'` · `'h1'`~`'h6'`. 위계가 필요할 때만       |
-| `description` | ✅   | —          | 설명 문구. `\n`으로 줄바꿈 가능                 |
+| `description` | ✅   | —          | `ReactNode`. 인라인 요소만. `\n`으로 줄바꿈 가능 |
 | `confirm`     | ✅   | —          | `{ label, onClick }`. 단일 또는 **우측**       |
 | `cancel`      |      | —          | 주면 **좌측**에 추가되고 `btn=two`가 됨        |
+| `children`    |      | —          | 설명과 버튼 사이. 주면 `hasContent=true`가 됨  |
 | `onClose`     |      | —          | 배경 탭 · ESC. 없으면 배경 탭으로 안 닫힘      |
 | `target`      |      | `'portal'` | `Portal`로 전달                                |
 | `className`   |      | —          | 카드에 적용                                    |
@@ -148,6 +161,8 @@ Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH
 | 상호작용        | `hover` · `pressed`는 `CtaButton`이 갖고 있고, 모달 자체의 **닫힘 모션**은 정의가 없습니다 (열림만 `animate-popup`) |
 | 배경 탭         | 확인 모달을 배경 탭으로 닫아도 되는지. 구현은 `onClose`를 준 경우에만 닫습니다                                     |
 | 카드 최소 폭    | `w-[320px]` 고정이라 **320px 뷰포트에서 좌우 여백이 0**이 됩니다. 하한(`max-w-[calc(100%-40px)]` 등)이 필요한지     |
+| 콘텐츠 최대 높이 | `children`에 상한 · 스크롤이 없습니다. 위임할 업체가 많으면 카드가 뷰포트를 넘고 버튼이 잘릴 수 있습니다. Figma 슬롯에도 최대 높이 정의가 없습니다 |
+| 설명 강조       | `description`이 `ReactNode`가 됐지만 강조(`<strong>`) 색 · 굵기 정의가 없습니다. 지금은 preflight `bolder`만 걸립니다 |
 | 긴 버튼 라벨    | `two`에서 버튼 하나가 136px이고 `CtaButton lg`의 `px-[30px]`을 빼면 라벨 공간이 76px입니다. 높이가 `h-[52px]` 고정이라 긴 라벨은 넘칩니다 — 말줄임할지 라벨 길이를 제한할지. **보여주던 `LongText` 스토리는 걷어냈으니 확인할 땐 라벨을 직접 늘려 봐야 합니다** |
 
 ## 검증
@@ -168,12 +183,13 @@ Figma: [ConfirmModal 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH
 
 `apps/storybook/src/stories/biz-ui/ConfirmModal.stories.tsx`, `meta.title`은 `core/biz-ui/ConfirmModal`.
 
-**세 스토리 모두 트리거 버튼으로 엽니다.** `apps/storybook/.storybook/preview.tsx`가 `tags: ['autodocs']`를 전역으로 걸어 Docs 페이지가 **모든 스토리를 한 번에 마운트**하는데, 열린 채로 두면 `fixed inset-0 z-[1000]` 모달이 문서를 덮고 스크롤 잠금까지 겹칩니다. internal-ui 오버레이 스토리가 전부 같은 이유로 트리거 방식입니다.
+**모든 스토리를 트리거 버튼으로 엽니다.** `apps/storybook/.storybook/preview.tsx`가 `tags: ['autodocs']`를 전역으로 걸어 Docs 페이지가 **모든 스토리를 한 번에 마운트**하는데, 열린 채로 두면 `fixed inset-0 z-[1000]` 모달이 문서를 덮고 스크롤 잠금까지 겹칩니다. internal-ui 오버레이 스토리가 전부 같은 이유로 트리거 방식입니다.
 
 | 스토리        | 보는 것                                                       |
 | ------------- | ------------------------------------------------------------- |
 | `Default`     | `btn=one` — 단일 `확인`                                        |
 | `TwoActions`  | `btn=two` — 좌 tonal gray · 우 filled primary. COM-011대로 좌측이 파괴적 |
+| `WithContent` | `hasContent` — 회색 상자에 `InfoField`(horizontal) 두 줄. 상자는 스토리 예시 |
 | `Nested`      | 모달 두 개를 겹쳐 열고 **ESC 한 번에 위만 닫히는 것** — 이번 티켓 신규 로직의 유일한 검증 자리 |
 
 **모달이 스토리 프레임이 아니라 캔버스 전체를 덮습니다.** `Overlay`가 `fixed inset-0 z-[1000]`이고 `Portal`이 `#portal`을 못 찾으면 `document.body`로 폴백하기 때문입니다 — 실제 동작 그대로라 프레임 안에 가두지 않았습니다. 뒤에 깔린 `380 × 520` 판은 딤이 어떻게 보이는지 확인하는 배경입니다.

@@ -340,6 +340,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 달력에 오늘 표시가 없다는 문제에서 시작해, 오늘 · 해지일 · 공휴일 이름을 날짜 아래 라벨 하나로 묶었습니다(12/15 발행, 에픽 DOTOLI-212 · Sprint 14). DS Figma `CalendarDayButton`에 `hasLabel`과 중첩 `CalendarDayLabel`(`1483:1064`)이 생겼습니다.
 
+### biz-ui 확인 모달 콘텐츠 영역
+
+- [x] DOTOLI-375 biz-ui > ConfirmModal > 본문 하단 콘텐츠 영역 추가
+
+고객앱 내정보의 탈퇴 전 위임 안내(MYD1 계열)와 마스터 위임 확인(MYE1-M2) 팝업이 본문 아래 InfoField 목록을 넣으면서 나온 작업입니다(12/16 발행, 에픽 DOTOLI-212 · Sprint 14). DS Figma `ConfirmModal`(`337:3613`)에 SLOT `content`와 BOOLEAN `hasContent`가 생겼습니다.
+
 ---
 
 ## 태스크 상세
@@ -470,6 +476,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-373 | `CalendarDayButton`에 `label` · `labelTheme`(`default` · `primary` · `gray`) · `hasLabelSlot`, `Calendar`에 `dateLabels` 추가. 네이버 캘린더처럼 칸은 48 그대로 두고 숫자를 올려 아래 10px 라벨 자리를 둠. 라벨 색은 숫자 색을 따르고 강조는 기본 · 휴일 상태에서만, 선택은 흰색 · 비활성은 숫자 색. 오늘 판정은 소비 앱. 타이포 토큰 `caption-xs`(10 · 500 · 행간 1) 신설. 라벨이 없으면 기존과 같아 소비 앱 영향 없음 | [components/calendar.md](./components/calendar.md) |
 | DOTOLI-371 | 체크박스 + 인라인 문구 한 줄 `LabelCheckbox` 추가. 소비처는 비즈파트너 고객앱 BP-254 회원 탈퇴 안내 페이지(시안 `877:86`). CLAUDE.md 「폼 컨트롤 공통」 6번대로 `Checkbox`에 `label`을 열지 않고 `CheckboxBase` · `CheckboxIcon`을 조립한 별도 컴포넌트로 뺌. 28px 체크 + 8px + `body-semibold` `gray/700`, 문구 클릭 토글, 히트 영역 확장. DS 라이브러리 심볼 없음. 비파괴 | [components/checkbox.md](./components/checkbox.md) |
 | DOTOLI-374 | 네이버 캘린더처럼 `dateOnly` 칸 숫자를 라벨 유무와 상관없이 늘 올려 둠(위 정렬 + `pt-[6px]`, 라벨 자리 13 상시, 주 묶음 `mt-[6px]` 상시). 라벨 없는 달력도 숫자가 6.5 올라가는 시각 변경. `hasLabelSlot` 제거, `CALENDAR_WEEKS_LABEL_SLOT_STYLE`은 `CALENDAR_WEEKS_STYLE`에 합침. 파괴적 변경이나 소비 앱 사용처 0건 | [components/calendar.md](./components/calendar.md) |
+| DOTOLI-375 | `ConfirmModal`에 `children` 추가. 설명과 버튼 사이에 있을 때만 렌더(`px-[20px] pt-[8px]` · 세로 `gap-[8px]`, Figma 슬롯 실측). Figma `hasContent`는 prop으로 열지 않고 `children` 유무로 흡수. `description`을 `string`에서 `ReactNode`로 넓힘(인라인 요소만). 비파괴 | [components/confirm-modal.md](./components/confirm-modal.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 

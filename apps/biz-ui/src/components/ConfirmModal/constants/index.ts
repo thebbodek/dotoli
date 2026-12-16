@@ -19,6 +19,9 @@ export const CONFIRM_MODAL_BASE_STYLE =
 export const CONFIRM_MODAL_TEXT_STYLE =
   'flex-v-stack w-full items-center gap-[8px] px-[20px] pt-[24px] pb-[10px] text-center whitespace-pre-line';
 
+export const CONFIRM_MODAL_CONTENT_STYLE =
+  'flex-v-stack w-full gap-[8px] px-[20px] pt-[8px]';
+
 export const CONFIRM_MODAL_ACTIONS_STYLE =
   'flex-h-stack w-full items-start gap-[8px] px-[20px] pt-[12px] pb-[18px]';
 

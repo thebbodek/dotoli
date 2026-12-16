@@ -3,6 +3,8 @@ import {
   ConfirmModal,
   ConfirmModalProps,
   CtaButton,
+  INFO_FIELD_LAYOUTS,
+  InfoField,
 } from '@bbodek/biz-ui';
 import { Meta, StoryObj } from '@storybook/react';
 import { useState } from 'react';
@@ -15,6 +17,14 @@ const DESCRIPTION = '입력한 주문이 모두 삭제됩니다';
 
 const PAGE_STYLE =
   'flex-v-stack h-[520px] w-[380px] gap-[12px] bg-gray-50 p-[20px]';
+
+const CONTENT_BOX_STYLE =
+  'flex-v-stack gap-[8px] rounded-8 bg-gray-50 px-[16px] py-[14px]';
+
+const DELEGATION_FIELDS = [
+  { label: '맛있는그룹', value: '마스터' },
+  { label: '한식뷔페 강남점', value: '관리자' },
+];
 
 const meta = {
   title: 'core/biz-ui/ConfirmModal',
@@ -124,6 +134,40 @@ export const Nested: Story = {
           title='위 모달'
           onClose={() => setIsUpperOpen(false)}
         />
+      </div>
+    );
+  },
+};
+
+export const WithContent: Story = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const [isOpen, setIsOpen] = useState(false);
+    const close = () => setIsOpen(false);
+
+    return (
+      <div className={PAGE_STYLE}>
+        <CtaButton label='모달 열기' onClick={() => setIsOpen(true)} />
+        <ConfirmModal
+          description={
+            '아래 업체의 권한을 다른 멤버에게\n넘겨야 탈퇴할 수 있어요'
+          }
+          confirm={{ label: '권한 넘기기', onClick: close }}
+          isOpen={isOpen}
+          title='탈퇴 전에 권한을 넘겨주세요'
+          onClose={close}
+        >
+          <div className={CONTENT_BOX_STYLE}>
+            {DELEGATION_FIELDS.map(({ label, value }) => (
+              <InfoField
+                key={label}
+                label={label}
+                layout={INFO_FIELD_LAYOUTS.HORIZONTAL}
+                value={value}
+              />
+            ))}
+          </div>
+        </ConfirmModal>
       </div>
     );
   },

@@ -1,4 +1,4 @@
-import { HTMLAttributes } from 'react';
+import { HTMLAttributes, PropsWithChildren, ReactNode } from 'react';
 
 import { CtaButtonProps } from '@/components/Button';
 import { CONFIRM_MODAL_TITLE_ELEMENTS } from '@/components/ConfirmModal/constants';
@@ -11,11 +11,12 @@ export interface ConfirmModalAction
   extends Required<Pick<CtaButtonProps, 'label' | 'onClick'>> {}
 
 export interface ConfirmModalProps
-  extends Pick<OverlayProps, 'isOpen' | 'target' | 'onClose'>,
+  extends PropsWithChildren,
+    Pick<OverlayProps, 'isOpen' | 'target' | 'onClose'>,
     Pick<HTMLAttributes<HTMLDivElement>, 'className'> {
   title: string;
   titleAs?: ConfirmModalTitleElement;
-  description: string;
+  description: ReactNode;
   confirm: ConfirmModalAction;
   cancel?: ConfirmModalAction;
 }

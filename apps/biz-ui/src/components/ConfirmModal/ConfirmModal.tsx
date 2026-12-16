@@ -11,6 +11,7 @@ import {
   CONFIRM_MODAL_ACTIONS_STYLE,
   CONFIRM_MODAL_BASE_STYLE,
   CONFIRM_MODAL_BUTTON_STYLE,
+  CONFIRM_MODAL_CONTENT_STYLE,
   CONFIRM_MODAL_DEFAULT_TITLE_ELEMENT,
   CONFIRM_MODAL_TEXT_STYLE,
 } from '@/components/ConfirmModal/constants';
@@ -28,6 +29,7 @@ const ConfirmModal = ({
   cancel,
   target,
   className,
+  children,
   onClose,
 }: ConfirmModalProps) => {
   const titleId = useId();
@@ -57,6 +59,9 @@ const ConfirmModal = ({
           {description}
         </Typography>
       </div>
+      {!!children && (
+        <div className={CONFIRM_MODAL_CONTENT_STYLE}>{children}</div>
+      )}
       <div className={CONFIRM_MODAL_ACTIONS_STYLE}>
         {!!cancel && (
           <CtaButton
