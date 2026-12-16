@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.91
+
+### Patch Changes
+
+- 98a6f41: DOTOLI-375 biz-ui > ConfirmModal > 본문 하단 콘텐츠 영역 추가
+
 ## 0.0.90
 
 ### Patch Changes
