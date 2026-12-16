@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.90
+
+### Patch Changes
+
+- fb2797d: DOTOLI-374 biz-ui > Calendar > 날짜 숫자 위치 고정
+
 ## 0.0.89
 
 ### Patch Changes
