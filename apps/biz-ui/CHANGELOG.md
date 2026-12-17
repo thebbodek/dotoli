@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.92
+
+### Patch Changes
+
+- ed008ac: DOTOLI-376 biz-ui > Toaster > 토스트 스택 노출
+
 ## 0.0.91
 
 ### Patch Changes
