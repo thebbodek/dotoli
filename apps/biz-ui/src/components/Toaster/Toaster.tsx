@@ -12,7 +12,9 @@ import {
   TOASTER_ITEM_ROLE,
   TOASTER_ITEM_STYLE,
   TOASTER_ROLE,
+  TOASTER_STACK_STYLE,
 } from '@/components/Toaster/constants';
+import { useToastHeights } from '@/components/Toaster/hooks';
 import {
   dismissToast,
   getToastServerSnapshot,
@@ -23,57 +25,67 @@ import { ToasterProps } from '@/components/Toaster/types';
 import {
   resolveToastAction,
   resolveToastDismiss,
+  resolveToastOffsets,
 } from '@/components/Toaster/utils';
 
 const Toaster = ({ target, className }: ToasterProps) => {
-  const currentToast = useSyncExternalStore(
+  const toasts = useSyncExternalStore(
     subscribeToast,
     getToastSnapshot,
     getToastServerSnapshot,
   );
+  const { stackRef, heights } = useToastHeights({ toasts });
+  const offsets = resolveToastOffsets({ toasts, heights });
 
   return (
     <Portal target={target}>
-      <div className={clsx(className, TOASTER_BASE_STYLE)} role={TOASTER_ROLE}>
-        {!!currentToast && (
-          <div
-            className={clsx(
-              TOASTER_ITEM_STYLE,
-              currentToast.isClosing && TOASTER_ITEM_CLOSING_STYLE,
-            )}
-            key={currentToast.id}
-          >
+      <div
+        aria-atomic={false}
+        className={clsx(className, TOASTER_BASE_STYLE)}
+        role={TOASTER_ROLE}
+      >
+        <div className={TOASTER_STACK_STYLE} ref={stackRef}>
+          {toasts.map((toast) => (
             <div
-              className={TOASTER_ITEM_CONTENT_STYLE}
-              inert={currentToast.isClosing}
-            >
-              {currentToast.kind === TOAST_KINDS.FEEDBACK ? (
-                <FeedbackToast
-                  message={currentToast.message}
-                  role={TOASTER_ITEM_ROLE}
-                  type={currentToast.type}
-                />
-              ) : (
-                <Toast
-                  action={resolveToastAction({
-                    action: currentToast.action,
-                    onClose: () => dismissToast({ id: currentToast.id }),
-                  })}
-                  iconKey={currentToast.iconKey}
-                  message={currentToast.message}
-                  role={TOASTER_ITEM_ROLE}
-                  status={currentToast.status}
-                  theme={currentToast.theme}
-                  weight={currentToast.weight}
-                  onDismiss={resolveToastDismiss({
-                    onDismiss: currentToast.onDismiss,
-                    onClose: () => dismissToast({ id: currentToast.id }),
-                  })}
-                />
+              className={clsx(
+                TOASTER_ITEM_STYLE,
+                toast.isClosing && TOASTER_ITEM_CLOSING_STYLE,
               )}
+              key={toast.id}
+              style={{ transform: `translateY(-${offsets[toast.id]}px)` }}
+            >
+              <div
+                className={TOASTER_ITEM_CONTENT_STYLE}
+                inert={toast.isClosing}
+              >
+                {toast.kind === TOAST_KINDS.FEEDBACK ? (
+                  <FeedbackToast
+                    message={toast.message}
+                    role={TOASTER_ITEM_ROLE}
+                    type={toast.type}
+                  />
+                ) : (
+                  <Toast
+                    action={resolveToastAction({
+                      action: toast.action,
+                      onClose: () => dismissToast({ id: toast.id }),
+                    })}
+                    iconKey={toast.iconKey}
+                    message={toast.message}
+                    role={TOASTER_ITEM_ROLE}
+                    status={toast.status}
+                    theme={toast.theme}
+                    weight={toast.weight}
+                    onDismiss={resolveToastDismiss({
+                      onDismiss: toast.onDismiss,
+                      onClose: () => dismissToast({ id: toast.id }),
+                    })}
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          ))}
+        </div>
       </div>
     </Portal>
   );

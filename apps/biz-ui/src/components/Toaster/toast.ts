@@ -15,6 +15,7 @@ import {
 import { resolveToastDuration } from '@/components/Toaster/utils';
 
 const show = ({
+  id,
   message,
   iconKey,
   weight,
@@ -24,6 +25,7 @@ const show = ({
   duration,
 }: ShowToastProps) =>
   enqueueToast({
+    id,
     kind: TOAST_KINDS.TOAST,
     status: TOAST_STATUSES.INFO,
     message,
@@ -38,16 +40,18 @@ const show = ({
     }),
   });
 
-const loading = ({ message, duration = null }: LoadingToastProps) =>
+const loading = ({ id, message, duration = null }: LoadingToastProps) =>
   enqueueToast({
+    id,
     kind: TOAST_KINDS.TOAST,
     status: TOAST_STATUSES.LOADING,
     message,
     duration,
   });
 
-const feedback = ({ type, message, duration }: EnqueueFeedbackToastProps) =>
+const feedback = ({ id, type, message, duration }: EnqueueFeedbackToastProps) =>
   enqueueToast({
+    id,
     kind: TOAST_KINDS.FEEDBACK,
     type,
     message,
@@ -57,14 +61,14 @@ const feedback = ({ type, message, duration }: EnqueueFeedbackToastProps) =>
 export const toast = {
   show,
   loading,
-  success: ({ message, duration }: FeedbackToastOption) =>
-    feedback({ type: FEEDBACK_TOAST_TYPES.SUCCESS, message, duration }),
-  info: ({ message, duration }: FeedbackToastOption) =>
-    feedback({ type: FEEDBACK_TOAST_TYPES.INFO, message, duration }),
-  warning: ({ message, duration }: FeedbackToastOption) =>
-    feedback({ type: FEEDBACK_TOAST_TYPES.WARNING, message, duration }),
-  error: ({ message, duration }: FeedbackToastOption) =>
-    feedback({ type: FEEDBACK_TOAST_TYPES.ERROR, message, duration }),
+  success: ({ id, message, duration }: FeedbackToastOption) =>
+    feedback({ id, type: FEEDBACK_TOAST_TYPES.SUCCESS, message, duration }),
+  info: ({ id, message, duration }: FeedbackToastOption) =>
+    feedback({ id, type: FEEDBACK_TOAST_TYPES.INFO, message, duration }),
+  warning: ({ id, message, duration }: FeedbackToastOption) =>
+    feedback({ id, type: FEEDBACK_TOAST_TYPES.WARNING, message, duration }),
+  error: ({ id, message, duration }: FeedbackToastOption) =>
+    feedback({ id, type: FEEDBACK_TOAST_TYPES.ERROR, message, duration }),
   dismiss: dismissToast,
   dismissAll: dismissAllToasts,
 };

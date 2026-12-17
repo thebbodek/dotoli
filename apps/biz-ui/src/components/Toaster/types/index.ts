@@ -1,4 +1,4 @@
-import { HTMLAttributes } from 'react';
+import { HTMLAttributes, RefObject } from 'react';
 
 import { FeedbackToastProps } from '@/components/FeedbackToast';
 import { PortalProps } from '@/components/Portal';
@@ -11,8 +11,15 @@ export interface ToastDurationOption {
   duration?: number | null;
 }
 
+export interface ToastIdOption {
+  id?: string;
+}
+
+export interface ToastIdProps extends Required<ToastIdOption> {}
+
 export interface ShowToastProps
   extends ToastDurationOption,
+    ToastIdOption,
     Pick<
       ToastProps,
       'message' | 'iconKey' | 'weight' | 'theme' | 'action' | 'onDismiss'
@@ -20,18 +27,21 @@ export interface ShowToastProps
 
 export interface LoadingToastProps
   extends ToastDurationOption,
+    ToastIdOption,
     Pick<ToastProps, 'message'> {}
 
 export interface FeedbackToastOption
   extends ToastDurationOption,
+    ToastIdOption,
     Pick<FeedbackToastProps, 'message'> {}
 
 export interface EnqueueFeedbackToastProps
   extends FeedbackToastOption,
     Required<Pick<FeedbackToastProps, 'type'>> {}
 
-export interface ToastItemBase extends Required<ToastDurationOption> {
-  id: string;
+export interface ToastItemBase
+  extends Required<ToastDurationOption>,
+    ToastIdProps {
   isClosing: boolean;
 }
 
@@ -50,12 +60,39 @@ export interface ToastItemFeedback
 
 export type ToastItem = ToastItemToast | ToastItemFeedback;
 
-export type EnqueueToastProps =
-  | Omit<ToastItemToast, 'id' | 'isClosing'>
-  | Omit<ToastItemFeedback, 'id' | 'isClosing'>;
+export type EnqueueToastProps = ToastIdOption &
+  (
+    | Omit<ToastItemToast, 'id' | 'isClosing'>
+    | Omit<ToastItemFeedback, 'id' | 'isClosing'>
+  );
 
-export interface DismissToastProps {
-  id?: string;
+export interface DismissToastProps extends ToastIdOption {}
+
+export type ToastTimerMap = Map<string, ReturnType<typeof setTimeout>>;
+
+export interface ToastTimerProps extends ToastIdProps {
+  timers: ToastTimerMap;
+}
+
+export interface ToastTargetProps {
+  toast: ToastItem;
+}
+
+export interface ToastHeights {
+  [id: string]: number;
+}
+
+export interface ResolveToastOffsetsProps {
+  toasts: readonly ToastItem[];
+  heights: ToastHeights;
+}
+
+export interface UseToastHeightsProps
+  extends Pick<ResolveToastOffsetsProps, 'toasts'> {}
+
+export interface UseToastHeightsEffectProps extends UseToastHeightsProps {
+  stackRef: RefObject<HTMLDivElement | null>;
+  onMeasure: (heights: ToastHeights) => void;
 }
 
 export interface ResolveToastDurationProps extends ToastDurationOption {

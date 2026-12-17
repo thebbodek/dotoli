@@ -346,6 +346,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 고객앱 내정보의 탈퇴 전 위임 안내(MYD1 계열)와 마스터 위임 확인(MYE1-M2) 팝업이 본문 아래 InfoField 목록을 넣으면서 나온 작업입니다(12/16 발행, 에픽 DOTOLI-212 · Sprint 14). DS Figma `ConfirmModal`(`337:3613`)에 SLOT `content`와 BOOLEAN `hasContent`가 생겼습니다.
 
+### biz-ui 토스트 스택
+
+- [x] DOTOLI-376 biz-ui > Toaster > 토스트 스택 노출
+
+비즈파트너 메인 레이아웃에서 초대 · 권한 변경 · 승인 대기 토스트가 한꺼번에 뜰 수 있는데 단일 슬롯이라 앱(BP-369)이 시간차로 우회하고 있던 것을 푼 작업입니다(12/17). DS Figma Toast 섹션에 스택 시안이 없어 방향 · 간격 · 장수는 진주님 결정으로 정했습니다.
+
 ---
 
 ## 태스크 상세
@@ -477,6 +483,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-371 | 체크박스 + 인라인 문구 한 줄 `LabelCheckbox` 추가. 소비처는 비즈파트너 고객앱 BP-254 회원 탈퇴 안내 페이지(시안 `877:86`). CLAUDE.md 「폼 컨트롤 공통」 6번대로 `Checkbox`에 `label`을 열지 않고 `CheckboxBase` · `CheckboxIcon`을 조립한 별도 컴포넌트로 뺌. 28px 체크 + 8px + `body-semibold` `gray/700`, 문구 클릭 토글, 히트 영역 확장. DS 라이브러리 심볼 없음. 비파괴 | [components/checkbox.md](./components/checkbox.md) |
 | DOTOLI-374 | 네이버 캘린더처럼 `dateOnly` 칸 숫자를 라벨 유무와 상관없이 늘 올려 둠(위 정렬 + `pt-[6px]`, 라벨 자리 13 상시, 주 묶음 `mt-[6px]` 상시). 라벨 없는 달력도 숫자가 6.5 올라가는 시각 변경. `hasLabelSlot` 제거, `CALENDAR_WEEKS_LABEL_SLOT_STYLE`은 `CALENDAR_WEEKS_STYLE`에 합침. 파괴적 변경이나 소비 앱 사용처 0건 | [components/calendar.md](./components/calendar.md) |
 | DOTOLI-375 | `ConfirmModal`에 `children` 추가. 설명과 버튼 사이에 있을 때만 렌더(`px-[20px] pt-[8px]` · 세로 `gap-[8px]`, Figma 슬롯 실측). Figma `hasContent`는 prop으로 열지 않고 `children` 유무로 흡수. `description`을 `string`에서 `ReactNode`로 넓힘(인라인 요소만). 비파괴 | [components/confirm-modal.md](./components/confirm-modal.md) |
+| DOTOLI-376 | `Toaster`를 단일 슬롯 큐에서 스택으로. 새 장이 맨 아래 · 간격 8 · 버튼 있는 장(D)만 최대 3장, 넘친 D는 대기, 나머지는 제한 없이 바로. 생성 함수 전부 `id?`를 받고 같은 id 는 제자리 갱신(등장 모션 없이 타이머만 재시작), 닫히는 중이면 되살림. 장마다 타이머, 빠지면 `transform`으로 자리 채움. 「A 중 새 A 최신만」 · 「A 중 D 제거」 규칙 폐기. 시그니처는 추가만이나 동작 변경 | [components/toast.md](./components/toast.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 
