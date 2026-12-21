@@ -11,6 +11,14 @@ export const ORDER_BOX_NO_ORDER_LABEL = '주문 없음';
 
 export const ORDER_BOX_EMPTY_LABEL = ORDER_BOX_NO_ORDER_LABEL;
 
+export const ORDER_BOX_CHANGE_ARROW = '➔';
+
+export const ORDER_BOX_CHANGE_SR_LABEL = '에서';
+
+export const ORDER_BOX_CHANGE_NEXT_COLOR = COLOR_VARIANTS.BLUE_600;
+
+export const ORDER_BOX_CHANGE_SR_LABEL_STYLE = 'sr-only';
+
 export const ORDER_BOX_QUANTITY_UNITS = {
   BOX: '박스',
   UNIT: '개',

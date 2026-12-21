@@ -33,6 +33,28 @@ const LONG_NAME_ITEMS: OrderBoxItem[] = [
   { packageName: '국그릇', boxCount: 2, unitCount: 60 },
 ];
 
+const CHANGED_ITEMS: OrderBoxItem[] = [
+  {
+    packageName: '4찬 식판',
+    boxCount: 8,
+    unitCount: 600,
+    previous: { boxCount: 6, unitCount: 450 },
+  },
+  {
+    packageName: '국그릇',
+    boxCount: 2,
+    unitCount: 40,
+    previous: { boxCount: 0, unitCount: 0 },
+  },
+  {
+    packageName: '수저',
+    boxCount: 0,
+    unitCount: 0,
+    previous: { boxCount: 5, unitCount: 100 },
+  },
+  { packageName: '컵', boxCount: 1, unitCount: 50 },
+];
+
 interface EmptyCase extends Pick<OrderBoxProps, 'emptyLabel'> {
   title: string;
 }
@@ -87,6 +109,12 @@ export const PartialZero: Story = {
 export const LongName: Story = {
   args: {
     items: LONG_NAME_ITEMS,
+  },
+};
+
+export const Changed: Story = {
+  args: {
+    items: CHANGED_ITEMS,
   },
 };
 

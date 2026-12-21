@@ -358,6 +358,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 비즈파트너 고객앱 회원탈퇴 사유 화면에서 「담당 업무가 바뀌었어요 (퇴사·부서 이동)」처럼 긴 선택지가 `선택중` 배지 때문에 말줄임으로 잘리던 것을 푼 작업입니다(12/21 발행, 에픽 DOTOLI-212 · Sprint 15). 말줄임 대신 줄바꿈하고 `\n`도 받는 기본 동작 변경으로, 진주님이 정했습니다.
 
+### biz-ui OrderBox 이전 → 새 수량
+
+- [x] DOTOLI-378 biz-ui > OrderBox > 이전 수량 → 새 수량 표기 추가
+
+고객앱 BP-386(고정주문 예정 카드 · 바뀌는 수량 시트)이 요일별로 바뀐 패키지만 「6박스 (450개) ➔ 8박스 (600개)」로 보여 주려다 나온 작업입니다(12/21 발행, 에픽 DOTOLI-212 · Sprint 15). 시안은 `1XFNe18voQAN71SyqCl4qV` C4 `1502:146`, 색 · 화살표는 진주님 결정입니다.
+
 ---
 
 ## 태스크 상세
@@ -491,6 +497,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-375 | `ConfirmModal`에 `children` 추가. 설명과 버튼 사이에 있을 때만 렌더(`px-[20px] pt-[8px]` · 세로 `gap-[8px]`, Figma 슬롯 실측). Figma `hasContent`는 prop으로 열지 않고 `children` 유무로 흡수. `description`을 `string`에서 `ReactNode`로 넓힘(인라인 요소만). 비파괴 | [components/confirm-modal.md](./components/confirm-modal.md) |
 | DOTOLI-376 | `Toaster`를 단일 슬롯 큐에서 스택으로. 새 장이 맨 아래 · 간격 8 · 버튼 있는 장(D)만 최대 3장, 넘친 D는 대기, 나머지는 제한 없이 바로. 생성 함수 전부 `id?`를 받고 같은 id 는 제자리 갱신(등장 모션 없이 타이머만 재시작), 닫히는 중이면 되살림. 장마다 타이머, 빠지면 `transform`으로 자리 채움. 「A 중 새 A 최신만」 · 「A 중 D 제거」 규칙 폐기. 시그니처는 추가만이나 동작 변경 | [components/toast.md](./components/toast.md) |
 | DOTOLI-377 | `SelectionItem` · `ActionSelectionItem` 카드 `h-[56px]` → `min-h-[56px] py-[14px]`, 라벨 `truncate` → `whitespace-pre-line break-keep wrap-break-word`. `InputField` `select`만 틀 `min-h-[70px]` · 내용 `min-h-[46px]`, 값 줄을 흐름 배치(`pt-[19px]` · `justify-end`)로 바꾸고 값 · 플레이스홀더 `truncate` → `whitespace-pre-line break-keep wrap-break-word`. 한 줄은 56 · 70 그대로, 두 줄이면 80.2 · 95.2. 배지 · 캐럿은 세로 가운데. prop 변화 없는 기본 동작 변경 | [components/selection-item.md](./components/selection-item.md) · [components/input.md](./components/input.md) |
+| DOTOLI-378 | `OrderBoxItem`에 선택 필드 `previous`(`OrderBoxQuantity`, `{ boxCount, unitCount }`) 추가. 있으면 「이전 ➔ 새」로 그리고 이전 값 · 화살표는 셀 색(`gray-800` · 잠김 `gray-500`), 새 값 `blue-600`, 0인 쪽은 「주문 없음」. `previous` 있는 줄은 `empty`로 흐리지 않음. 화살표 `aria-hidden` + `sr-only` 「에서」. 0 처리를 `generateOrderBoxQuantityLabel` 안으로 옮김. 비파괴 | [components/order.md](./components/order.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 

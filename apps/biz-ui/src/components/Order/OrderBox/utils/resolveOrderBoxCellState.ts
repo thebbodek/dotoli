@@ -3,9 +3,10 @@ import { ResolveOrderBoxCellStateProps } from '@/components/Order/OrderBox/types
 
 export const resolveOrderBoxCellState = ({
   boxCount,
+  previous,
   isMuted,
 }: ResolveOrderBoxCellStateProps) => {
-  if (!boxCount) return ORDER_BOX_CELL_STATES.EMPTY;
+  if (!boxCount && !previous) return ORDER_BOX_CELL_STATES.EMPTY;
 
   if (isMuted) return ORDER_BOX_CELL_STATES.MUTED;
 

@@ -1,11 +1,10 @@
 import {
   ORDER_BOX_CELL_COLORS,
-  ORDER_BOX_CELL_STATES,
   ORDER_BOX_CELL_STYLE,
-  ORDER_BOX_NO_ORDER_LABEL,
   ORDER_BOX_PACKAGE_NAME_STYLE,
   ORDER_BOX_QUANTITY_STYLE,
 } from '@/components/Order/OrderBox/constants';
+import OrderBoxQuantityChange from '@/components/Order/OrderBox/OrderBoxQuantityChange';
 import { OrderBoxCellProps } from '@/components/Order/OrderBox/types';
 import {
   generateOrderBoxQuantityLabel,
@@ -18,14 +17,11 @@ const OrderBoxCell = ({
   packageName,
   boxCount,
   unitCount,
+  previous,
   isMuted = false,
 }: OrderBoxCellProps) => {
-  const state = resolveOrderBoxCellState({ boxCount, isMuted });
+  const state = resolveOrderBoxCellState({ boxCount, previous, isMuted });
   const color = ORDER_BOX_CELL_COLORS[state];
-  const quantity =
-    state === ORDER_BOX_CELL_STATES.EMPTY
-      ? ORDER_BOX_NO_ORDER_LABEL
-      : generateOrderBoxQuantityLabel({ boxCount, unitCount });
 
   return (
     <div className={ORDER_BOX_CELL_STYLE}>
@@ -43,7 +39,15 @@ const OrderBoxCell = ({
         color={color}
         variant={TYPOGRAPHY_VARIANTS.BODY_BOLD}
       >
-        {quantity}
+        {previous ? (
+          <OrderBoxQuantityChange
+            boxCount={boxCount}
+            previous={previous}
+            unitCount={unitCount}
+          />
+        ) : (
+          generateOrderBoxQuantityLabel({ boxCount, unitCount })
+        )}
       </Typography>
     </div>
   );
