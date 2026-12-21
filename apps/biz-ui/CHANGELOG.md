@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.94
+
+### Patch Changes
+
+- 184b0b9: DOTOLI-378 biz-ui > OrderBox > 이전 수량 → 새 수량 표기 추가
+
 ## 0.0.93
 
 ### Patch Changes
