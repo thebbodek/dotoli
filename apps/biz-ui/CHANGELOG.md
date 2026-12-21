@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.93
+
+### Patch Changes
+
+- 73d5d9f: DOTOLI-377 biz-ui > SelectionItem · InputField > 긴 문구 줄바꿈
+
 ## 0.0.92
 
 ### Patch Changes
