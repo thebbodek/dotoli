@@ -30,8 +30,8 @@ Figma: [SelectionItem 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIO
 
 | 항목      | 값                                                       |
 | --------- | ---------------------------------------------------------- |
-| 카드      | 340 × 56 → **`h-[56px]` · `w-full`**. 340은 모바일 컨텐츠 폭이라 고정하지 않습니다 |
-| padding   | `px-[24px]`. 세로는 아래 「높이를 고정합니다」               |
+| 카드      | 340 × 56 → **`min-h-[56px]` · `w-full`**. 340은 모바일 컨텐츠 폭이라 고정하지 않습니다. 라벨이 두 줄이면 80.2로 늘어납니다 (DOTOLI-377) |
+| padding   | `px-[24px] py-[14px]`. 세로 값은 아래 「한 줄은 56, 넘치면 늘어납니다」 |
 | radius    | 6 → `rounded-6`                                             |
 | 라벨      | `body-lg` (18 · Medium · 1.45 · -0.54px) · `gray/900`       |
 | 배지      | `Badge` `variant='filled'` `theme='primary'`, 라벨 `선택중` |
@@ -121,11 +121,13 @@ Figma의 배지가 `Badge` 컴포넌트 인스턴스(`533:1676`)이고, `variant
 
 - **prop 이름이 `isSelected`가 아니라 `checked`입니다.** 실제로 네이티브 input을 렌더하므로 `checked`가 HTML 기본 속성입니다 — `ItemCheckbox` · `Chip`과 같은 판단이고 근거는 [checkbox.md](./checkbox.md) 「ItemCheckbox 결정」에 있습니다.
 
-- **높이를 고정합니다 — `h-[56px]`, `py-[15px]` 없음.** 패딩으로 쌓으면 `15 + 26.1 + 15 = 56.1`이 나옵니다. 라벨 행높이가 `body-lg`의 `1.45 × 18 = 26.1`인데 **Figma의 텍스트 박스는 26**이라 0.1px이 남습니다. `Chip`(`32.3` → `h-[32px]`)과 같은 상황이라 같은 답을 씁니다 — [chip.md](./chip.md) 「높이를 고정합니다」.
+- **한 줄은 56, 넘치면 늘어납니다 — `min-h-[56px] py-[14px]`** (DOTOLI-377). 처음엔 `h-[56px]` 고정 + 라벨 `truncate`였는데, 탈퇴 사유처럼 긴 선택지에 `선택중` 배지가 붙으면 라벨이 말줄임으로 잘려 줄바꿈으로 바꿨습니다.
 
-  대신 **패딩이 높이를 만들지 않습니다.** 타이포가 바뀌어도 56이 유지되므로, 라벨 크기를 바꾸려면 높이도 함께 봐야 합니다. `ItemCheckbox`는 패딩 방식 그대로인데 그쪽은 `15 + 28 + 15 + 2(border) = 60`으로 프레임과 정확히 맞아 고칠 것이 없습니다.
+  세로 패딩이 15가 아니라 14인 이유는 0.1px입니다. 라벨 행높이가 `body-lg`의 `1.45 × 18 = 26.1`인데 Figma 텍스트 박스는 26이라, `15 + 26.1 + 15 = 56.1`로 쌓으면 **한 줄짜리도 56.1이 됩니다** (`Chip`의 `32.3` → `h-[32px]`과 같은 상황, [chip.md](./chip.md) 「높이를 고정합니다」). 14면 한 줄은 54.1이라 `min-h`가 56을 지키고, 두 줄은 `14 + 52.2 + 14 = 80.2`입니다.
 
-- **`gap-[10px]`과 라벨 `truncate`는 Figma에 없는 추가입니다.** Figma는 라벨이 `whitespace-nowrap`이고 컨테이너가 `justify-between`이라, **라벨이 길어지면 배지와 겹치거나 카드를 넘칩니다.** 340px 고정 카드에 매장명이 들어가는 자리라 실제로 일어납니다. `ItemCheckbox`가 이미 `flex-1` + `gap-[10px]`이라 같은 값을 맞췄고, 넘침 처리는 아래 「디자인 확인 필요」에 올려 둡니다.
+- **라벨은 `whitespace-pre-line break-keep wrap-break-word`입니다** (DOTOLI-377). 라벨 문자열의 `\n`이 줄바꿈되고, 긴 문구는 어절 단위로 끊깁니다. 배지는 카드의 `items-center`를 따라 **두 줄이어도 세로 가운데**입니다 (진주님 결정).
+
+- **`gap-[10px]`은 Figma에 없는 추가입니다.** Figma는 라벨이 `whitespace-nowrap`이고 컨테이너가 `justify-between`이라 라벨이 길어지면 배지와 겹칩니다. `ItemCheckbox`가 이미 `flex-1` + `gap-[10px]`이라 같은 값을 맞췄습니다.
 
 - **`disabled`를 넣지 않습니다.** Figma에 축이 없습니다 (`ItemCheckbox` · `Chip`과 같은 판단).
 
@@ -153,7 +155,6 @@ Figma의 배지가 `Badge` 컴포넌트 인스턴스(`533:1676`)이고, `variant
 
 | 항목            | 내용                                                                                             |
 | --------------- | -------------------------------------------------------------------------------------------------- |
-| 라벨 넘침       | 라벨이 `whitespace-nowrap`이라 길어지면 배지와 겹칩니다. 구현은 `truncate`로 뒀는데 말줄임이 맞는지, 줄바꿈이면 카드 높이가 늘어도 되는지 |
 | 상호작용 상태   | hover · pressed 정의가 없습니다. 카드 전체가 탭 타깃이라 눌린 느낌이 필요한지                        |
 | 포커스          | 포커스 링 정의가 없습니다. **두 판이 갈립니다** — radio판은 실제 컨트롤이 `sr-only`라 키보드 포커스가 화면에 안 보이고(공통 규칙 7), 버튼판은 `<button>`이라 UA 기본 링이 그대로 뜹니다. class는 같은데 포커스 시각만 다릅니다 |
 | `disabled`      | 축이 없습니다. 선택 불가 항목(운영중지 매장 등)을 표시할 일이 없는지                                 |
@@ -163,16 +164,17 @@ Figma의 배지가 `Badge` 컴포넌트 인스턴스(`533:1676`)이고, `variant
 
 ## Storybook
 
-`apps/storybook/src/stories/biz-ui/SelectionItem.stories.tsx`, `meta.title`은 `core/biz-ui/SelectionItem`. 스토리 4종입니다.
+`apps/storybook/src/stories/biz-ui/SelectionItem.stories.tsx`, `meta.title`은 `core/biz-ui/SelectionItem`. 스토리 5종입니다.
 
 - `Default` — 컨트롤 패널용. `onChange`가 비어 있어 캔버스에서는 선택되지 않습니다
 - `States` — Figma 문서 프레임과 같은 배치로 `checked` 2조합
 - `SingleSelect` — 매장 3개를 같은 `name`으로 묶어 **하나만 선택되는 것**을 확인
-- `LongLabel` — 라벨이 카드를 넘칠 때의 `truncate` 동작. 배지가 있는 쪽(`checked=true`)이 더 좁아지는 것을 함께 봅니다
+- `LongLabel` — 라벨이 카드를 넘칠 때 어절 단위로 줄바꿈되는 것. 배지가 있는 쪽(`checked=true`)이 더 좁아지는 것을 함께 봅니다
+- `LineBreakLabel` — 라벨의 `\n` 줄바꿈 (DOTOLI-377)
 
-`ActionSelectionItem.stories.tsx`가 따로 있고 `meta.title`은 `core/biz-ui/ActionSelectionItem`입니다. **소스는 계열로 중첩됐지만 스토리 타이틀은 평평합니다** — 계열명과 대표 컴포넌트명이 같아 `core/biz-ui/SelectionItem`이 스토리이자 폴더가 되기 때문이고, 근거는 [chip.md](./chip.md) 「Storybook」에 있습니다. 스토리 4종입니다.
+`ActionSelectionItem.stories.tsx`가 따로 있고 `meta.title`은 `core/biz-ui/ActionSelectionItem`입니다. **소스는 계열로 중첩됐지만 스토리 타이틀은 평평합니다** — 계열명과 대표 컴포넌트명이 같아 `core/biz-ui/SelectionItem`이 스토리이자 폴더가 되기 때문이고, 근거는 [chip.md](./chip.md) 「Storybook」에 있습니다. 스토리 5종입니다.
 
-- `Default` · `States` · `LongLabel` — radio판과 같은 배치. **두 판의 카드가 한 글자도 다르지 않은지** 나란히 놓고 봅니다
+- `Default` · `States` · `LongLabel` · `LineBreakLabel` — radio판과 같은 배치. **두 판의 카드가 한 글자도 다르지 않은지** 나란히 놓고 봅니다
 - `CompanySwitch` — 이 컴포넌트가 존재하는 이유. 업체 3개 중 **현재 업체를 다시 눌러도 `onClick`이 오는 것**과 다른 업체를 눌렀을 때가 갈리는 것을 마지막 동작 문구로 확인합니다
 
 카드가 `w-full`이라 `DOCUMENT_FRAME_WIDTH = 'w-[340px]'`로 감쌉니다 (`ItemCheckbox` · `NotificationCard` 선례).
@@ -185,14 +187,14 @@ Storybook 렌더의 계산값으로 대조했습니다.
 | --------- | ------------------------------------------- | ------------------------------------------------------------------------ |
 | 카드 높이 | 56                                          | **56** — 4스토리 전부 · 선택 전후 동일                                    |
 | 폭        | `w-full`                                    | 340(`DOCUMENT_FRAME_WIDTH`를 그대로 채움)                                 |
-| padding   | 좌우 24 · 높이는 `h-[56px]`                 | `0px 24px`                                                                |
+| padding   | 좌우 24 · 상하 14 · `min-h-[56px]`          | `14px 24px` (DOTOLI-377)                                                  |
 | radius    | 6                                           | `6px`                                                                     |
 | 테두리    | `selected`만 1px `blue/300`                 | `rgb(151,190,250) 0 0 0 1px inset` · `default`는 `none`                    |
 | 배경      | `white` ↔ `blue/100`                       | `rgb(255,255,255)` ↔ `rgb(235,243,255)`                                  |
 | 라벨      | `body-lg` · `gray/900`                      | 18px / 500 · 행높이 26.1 · 자간 -0.54px · `rgb(26,34,51)`                  |
 | 배지      | `filled` · `primary` · `label-semibold`     | 51.0 × 26.3 · `rgb(35,114,220)` 배경 · 라벨 14px / 600 흰색 (DOTOLI-349) |
 | 단일 선택 | 같은 `name`에서 하나만 · `FormData` 1건     | `stores` 그룹에서 1번 → 3번으로 이동 · `FormData` **1건**                  |
-| 넘침      | 카드 높이 유지 · 라벨만 말줄임              | `LongLabel` 라벨 292 / 230.96(배지 51.04 + gap 10만큼 좁음) · 둘 다 말줄임 · 높이 **56 유지** |
+| 넘침      | 라벨 줄바꿈 · 카드가 늘어남 · 배지 세로 가운데 | `LongLabel` · `LineBreakLabel` 라벨 52.2(두 줄) · 카드 **80.2** · 배지 중심 오차 0 (DOTOLI-377). 한 줄(`States`)은 **56 유지** |
 
 **`h-[56px]`이 계열에서 처음 나온 클래스인데 실행 중이던 서버에 그대로 먹었습니다.** CLAUDE.md 「검증」의 재시작 함정에 안 걸린 사례입니다.
 

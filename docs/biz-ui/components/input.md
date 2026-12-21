@@ -47,7 +47,7 @@ Figma: [InputField](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-
 
 | 항목         | 값                                                |
 | ------------ | ------------------------------------------------- |
-| height       | 70px                                              |
+| height       | 70px. `select`만 `min-h`라 값이 두 줄이면 늘어남 (DOTOLI-377) |
 | width        | 문서 프레임 300px. 실제로는 부모 폭을 채움        |
 | padding      | `px-[18px] py-[12px]`                             |
 | radius       | 6px → `rounded-6`                                 |
@@ -115,6 +115,10 @@ Figma: [InputField](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Design-
 - **인풋은 항상 하단 행에 고정하고 라벨만 절대배치로 움직입니다.** `default → focus → typing → filled` 전 구간에서 인풋·박스 좌표 변화가 **0px**입니다.
 - **플레이스홀더는 별도 요소를 만들지 않습니다.** 포커스일 때만 `placeholder` 속성을 넘기고 색은 `placeholder:text-gray-300`으로 둡니다. `select`만 네이티브 placeholder가 없어 포커스일 때 `<span>`을 렌더합니다.
 - **`type='select'`는 `<button>`입니다.** 값을 표시하고 탭하면 바텀시트가 뜨는 트리거로, Filter와 같은 성격입니다. 선택(`isSelected`) prop을 두지 않습니다 — 선택 여부는 `value` 유무로 나옵니다. Filter가 `isSelected`를 받은 건 값 없는 토글이라서입니다. 열림(`isOpen`)은 스타일에 안 쓰고 `aria-expanded`에만 실어 받습니다 (아래 「접근성」).
+- **`select` 값은 말줄임 없이 줄바꿈됩니다** (DOTOLI-377). 값 · 플레이스홀더가 `whitespace-pre-line break-keep wrap-break-word`이라 `\n`이 줄바꿈되고 긴 값은 어절 단위로 끊깁니다. 틀은 `min-h-[70px]`, 내용 영역은 `min-h-[46px]`이라 두 줄이면 95.2로 늘어나고 캐럿은 세로 가운데에 남습니다. text · password · verify는 `h-[70px]` 그대로입니다(`<input>`은 한 줄이라 늘어날 일이 없음). 필드 라벨(이름)은 계속 `truncate`입니다.
+
+  **라벨은 `absolute`로 두고 값 줄만 흐름에 넣습니다.** 라벨(20.3)과 값(26.1)을 둘 다 흐름에 두면 46.4라 한 줄짜리도 틀이 70.4가 됩니다. 내용 영역을 `flex-v-stack justify-end`로 두고 값 줄에 `pt-[19px]`를 주면 한 줄 값은 기존 자리(19.9~46)에 그대로 놓이고 두 줄부터 `19 + 52.2 = 71.2`로 늘어납니다. IDLE 라벨의 세로 가운데 위치도 그대로입니다.
+
 - **`select` 캐럿은 열림 상태에서 `caret-up`으로 바뀝니다.** internal-ui `SelectBaseTriggerWrapper`가 회전이 아니라 아이콘 교체를 쓰고 있어 같은 방식으로 맞췄습니다. 이미 받고 있는 `isOpen`이 `aria-expanded`와 아이콘을 함께 물립니다.
 - **눈 아이콘 색은 `IconButton` 기본 테마(`gray/500`)를 씁니다.** Figma 심볼은 `gray/400`인데 어느 IconButton 테마 값과도 맞지 않아 계열 일관성을 택했습니다.
 - **`ref`와 포커스 핸들러를 `HTMLInputElement | HTMLButtonElement` 유니온으로 받습니다.** `select`만 엘리먼트가 달라서입니다. 렌더 시점에는 확정되므로 두 자리에서 단언합니다.

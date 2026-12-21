@@ -35,6 +35,15 @@ const ERROR_MESSAGE_LENGTHS = [
   },
 ] satisfies Array<{ name: string } & Pick<InputFieldProps, 'errorMessage'>>;
 
+const SELECT_VALUE_LENGTHS = [
+  { name: '한 줄', value: '주문 중지' },
+  {
+    name: '자동 줄바꿈',
+    value: '최고의 맛 한식뷔페 강남역 2호점 본관 지하 1층 직원식당',
+  },
+  { name: '\\n 줄바꿈', value: '최고의 맛 한식뷔페\n강남역 2호점' },
+] satisfies Array<{ name: string } & Pick<InputFieldProps, 'value'>>;
+
 const CONSUMER_STATES = [
   { name: 'default', value: '' },
   { name: 'filled', value: '입력완료' },
@@ -188,6 +197,28 @@ export const ErrorMessageWrap: Story = {
             placeholder={placeholder}
             value='123456'
             onChange={() => {}}
+          />
+        </Flex>
+      ))}
+    </Flex>
+  ),
+};
+
+export const SelectValueWrap: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ label, placeholder }) => (
+    <Flex align={{ items: 'start' }} gap='24' wrap='wrap'>
+      {SELECT_VALUE_LENGTHS.map(({ name, value }) => (
+        <Flex direction='column' gap='12' key={name}>
+          <Typography color='gray-500' variant='label-bold'>
+            {name}
+          </Typography>
+          <InputField
+            className={FIELD_WIDTH}
+            label={label}
+            placeholder={placeholder}
+            type={INPUT_FIELD_TYPES.SELECT}
+            value={value}
           />
         </Flex>
       ))}

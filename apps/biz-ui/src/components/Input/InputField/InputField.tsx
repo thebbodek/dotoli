@@ -12,12 +12,16 @@ import {
   INPUT_FIELD_CARET_STYLE,
   INPUT_FIELD_CONTENT_STYLE,
   INPUT_FIELD_ICON_KEYS,
+  INPUT_FIELD_INPUT_BOX_STYLE,
   INPUT_FIELD_INPUT_STYLE,
   INPUT_FIELD_LABEL_BASE_STYLE,
   INPUT_FIELD_LABEL_POSITION_STYLES,
   INPUT_FIELD_ROOT_STYLE,
+  INPUT_FIELD_SELECT_BOX_STYLE,
+  INPUT_FIELD_SELECT_CONTENT_STYLE,
   INPUT_FIELD_SELECT_PLACEHOLDER_STYLE,
   INPUT_FIELD_SELECT_POPUP_ROLE,
+  INPUT_FIELD_SELECT_VALUE_ROW_STYLE,
   INPUT_FIELD_SELECT_VALUE_STYLE,
   INPUT_FIELD_TYPES,
   INPUT_FIELD_VALUE_ROW_STYLE,
@@ -91,6 +95,7 @@ const InputField = ({
     INPUT_BOX_BASE_STYLE,
     INPUT_BOX_STYLES[state],
     INPUT_FIELD_BOX_STYLE,
+    isSelect ? INPUT_FIELD_SELECT_BOX_STYLE : INPUT_FIELD_INPUT_BOX_STYLE,
   );
   const labelClassName = clsx(
     INPUT_FIELD_LABEL_BASE_STYLE,
@@ -137,9 +142,9 @@ const InputField = ({
           onClick={onClick}
           onFocus={handleFocus}
         >
-          <span className={INPUT_FIELD_CONTENT_STYLE}>
+          <span className={INPUT_FIELD_SELECT_CONTENT_STYLE}>
             <span className={labelClassName}>{label}</span>
-            <span className={INPUT_FIELD_VALUE_ROW_STYLE}>
+            <span className={INPUT_FIELD_SELECT_VALUE_ROW_STYLE}>
               {hasValue ? (
                 <span className={clsx(INPUT_FIELD_SELECT_VALUE_STYLE, VALUE)}>
                   {value}

@@ -116,3 +116,19 @@ export const LongLabel: Story = {
     </Flex>
   ),
 };
+
+export const LineBreakLabel: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ onClick }) => (
+    <Flex className={DOCUMENT_FRAME_WIDTH} direction='column' gap='8'>
+      {BOOLEAN_VALUES.map((isSelected) => (
+        <ActionSelectionItem
+          isSelected={isSelected}
+          key={`line-break-${isSelected}`}
+          label={'담당 업무가 바뀌었어요\n(퇴사·부서 이동)'}
+          onClick={onClick}
+        />
+      ))}
+    </Flex>
+  ),
+};
