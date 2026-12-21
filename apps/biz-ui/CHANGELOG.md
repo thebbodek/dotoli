@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.95
+
+### Patch Changes
+
+- 5fc136b: DOTOLI-378 biz-ui > OrderBox 변경 표기 화살표 가는 글자로 교체
+
 ## 0.0.94
 
 ### Patch Changes
