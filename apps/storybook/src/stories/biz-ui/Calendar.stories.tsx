@@ -3,6 +3,7 @@ import {
   CALENDAR_DAY_LABEL_THEMES,
   CALENDAR_WEEK_START_DAYS,
   CalendarDateLabel,
+  CalendarMarkedRange,
   CalendarProps,
   StickyCalendar,
   Typography,
@@ -75,6 +76,32 @@ const DATE_LABELS: readonly CalendarDateLabel[] = [
   },
 ];
 
+const MARKED_MONTHS = [{ year: 2026, month: 12 }];
+
+const MARKED_DISABLED_DATES = [
+  '2026-12-28',
+  '2026-12-29',
+  '2026-12-30',
+  '2026-12-31',
+];
+
+// 등록된 중지 기간. 마지막 기간은 종료일 상한 밖이라 비활성 칸 위에 그린다
+const MARKED_RANGES: readonly CalendarMarkedRange[] = [
+  { startDate: '2026-12-14', endDate: '2026-12-16', markedLabel: '주문중지' },
+  { startDate: '2026-12-21', endDate: '2026-12-21', markedLabel: '주문중지' },
+  { startDate: '2026-12-22', endDate: '2026-12-24', markedLabel: '주문중지' },
+  { startDate: '2026-12-28', endDate: '2026-12-30', markedLabel: '주문중지' },
+];
+
+const MARKED_DATE_LABELS: readonly CalendarDateLabel[] = [
+  {
+    dateString: '2026-12-15',
+    label: '오늘',
+    labelTheme: CALENDAR_DAY_LABEL_THEMES.PRIMARY,
+  },
+  { dateString: '2026-12-25', label: '공휴일' },
+];
+
 const meta = {
   title: 'core/biz-ui/Calendar',
   component: Calendar,
@@ -92,6 +119,7 @@ const meta = {
     holidays: { control: 'object' },
     disabledDates: { control: 'object' },
     dateLabels: { control: 'object' },
+    markedRanges: { control: 'object' },
     useRange: { control: 'boolean' },
     weekStartDay: {
       control: 'inline-radio',
@@ -273,6 +301,35 @@ export const DateLabels: Story = {
           disabledDates={DATE_LABEL_DISABLED_DATES}
           holidays={DATE_LABEL_HOLIDAYS}
           months={DATE_LABEL_MONTHS}
+          selectedDates={selectedDates}
+          useRange
+          onDateClick={onRangeDateClick}
+        />
+      </div>
+    );
+  },
+};
+
+export const MarkedRanges: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ onDateClick }) => {
+    const [selectedDates, setSelectedDates] = useState<string[]>([]);
+
+    const onRangeDateClick = ({ dateString }: { dateString: string }) => {
+      onDateClick?.({ dateString });
+      setSelectedDates((prev) =>
+        prev.length === 1 ? [prev[0], dateString].sort() : [dateString],
+      );
+    };
+
+    return (
+      <div className={SCREEN_STYLE}>
+        <Calendar
+          dateLabels={MARKED_DATE_LABELS}
+          disabledDates={MARKED_DISABLED_DATES}
+          holidays={DATE_LABEL_HOLIDAYS}
+          markedRanges={MARKED_RANGES}
+          months={MARKED_MONTHS}
           selectedDates={selectedDates}
           useRange
           onDateClick={onRangeDateClick}

@@ -61,6 +61,7 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | `disabled`     | `false` · `true`                                 | HTML 속성 그대로                  |
 | `isHoliday`    | `false` · `true`                                 | 그대로 prop                       |
 | `hasLabel`     | `false` · `true` (`dateOnly`만)                  | `label` 유무 (DOTOLI-373 · 374)    |
+| `markedType`   | `none` · `start` · `middle` · `end` · `single` (`dateOnly`만) | 그대로 prop. 등록된 기간 막대 |
 
 세트에 심볼이 **19개**뿐이라 4축의 전체 조합(3 × 5 × 2 × 2 = 60)이 다 그려져 있지 않습니다. 빠진 것은 아래 「그려지지 않은 조합」에 정리했습니다.
 
@@ -71,7 +72,7 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | 크기   | 48 × 48 → `size-[48px]` (전 조합 동일)                     |
 | 정렬   | `day` 있음: 세로 가운데. `dateOnly`: 위 정렬 + `pt-[6px]` (DOTOLI-374) |
 | 두 줄 간격 | 요일 아래 **-2** → `mb-[-2px]` (`dayDate`에서만)        |
-| 라벨 자리 | `caption-xs` 10 + 아래 여백 3 → `h-[13px] pb-[3px]`, 숫자와 간격 0. `dateOnly`에 항상 둠 (DOTOLI-374) |
+| 라벨 자리 | `caption-xs` 10. 기간 글자와 같은 줄(top 30, 높이 16)에 가운데 정렬 → `absolute inset-x-0 top-[30px] h-[16px] items-center justify-center`. `dateOnly`에 항상 둠 (DOTOLI-374, 줄 맞춤은 DOTOLI-379) |
 
 #### 타이포 — 마지막 줄만 굵어집니다
 
@@ -120,6 +121,21 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 
 라벨 문구 토큰은 Figma 실측(Pretendard Medium 10 · 행간 10 · 자간 -1%)대로 `caption-xs`를 새로 만들었습니다.
 
+#### 등록된 기간 막대 (`markedType`)
+
+등록된 주문 중지 기간처럼 **이미 정해진 기간**을 선택과 따로 보여 주는 막대입니다. 선택(`selectedType`)과 다른 축이라 한 칸에 둘이 함께 올 수 있습니다. Figma 문서 프레임 `302:1168`의 `markedType` 예시 세 줄(`1517:2801` · `1520:2842` · 맞붙은 두 기간)이 기준입니다.
+
+| 항목 | 값 |
+| ---- | -- |
+| 막대 | `gray/100`, 높이 16, 칸 아래에서 2 → 숫자 아래 y 30~46 |
+| `start` | 왼쪽 여백 2 · 왼쪽 모서리 `radius-4` |
+| `middle` | 칸 폭을 꽉 채움. 옆 칸 막대와 이어짐 |
+| `end` | 오른쪽 여백 2 · 오른쪽 모서리 `radius-4` |
+| `single` | 양쪽 여백 2 · 네 모서리 `radius-4` |
+| 기간 글자 | `start` · `single`에만. `caption-xs` · `gray/600`, left 6 · top 30, 높이 16 안 세로 가운데. 칸 밖으로 넘쳐도 자르지 않음 |
+
+맞붙은 두 기간은 `end` · `start` 여백이 더해져 막대 사이가 4 벌어지고, 뒤 기간 시작 칸에 글자가 다시 나옵니다.
+
 #### 그려지지 않은 조합
 
 | 빠진 것                            | 어떻게 했는가                                                     |
@@ -156,7 +172,19 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 
   **숫자는 라벨이 없어도 늘 올려 둡니다 (DOTOLI-374).** 네이버 캘린더 방식입니다. 라벨 없는 칸 · 라벨 없이 선택된 칸 · 라벨이 하나도 없는 달력도 숫자가 같은 높이에 있습니다. DOTOLI-373은 달력에 라벨이 있을 때만 숫자를 올려서, 라벨을 쓰는 달력과 안 쓰는 달력의 숫자 높이가 달랐습니다. 숫자를 가운데(12.5)에 고정하는 안도 해 봤는데, 라벨이 칸 아래 가장자리에 2.3만 남기고 붙어서 접었습니다(12/16 사용자 결정). `day`가 있는 칸은 라벨을 그리지 않으므로 가운데 정렬 그대로입니다.
 
-  **라벨 색은 숫자 색을 따르고 `primary` · `gray`만 강조합니다.** 강조는 `default` · `holiday` 상태(범위 `middle` 포함)에서만 먹고, 선택 칸(`selected` · `start` · `end`)은 흰색, 비활성 칸은 숫자의 비활성 색을 씁니다. Figma에서는 디자이너가 선택 칸 인스턴스에 `primary`를 직접 고르면 파랑으로 보이는데, 그 우선순위는 Figma가 막을 수 없어 코드에서만 상태 색이 이깁니다. 규칙은 `resolveCalendarDayLabelColor` 한 곳에 있습니다.
+  **라벨 색은 숫자 색을 따르고 `primary` · `gray`만 강조합니다.** 강조는 비활성 칸에서도 지킵니다. 오늘은 대부분 고를 수 없는 날이라 비활성인데, 시안이 회색 숫자 아래 파란 「오늘」입니다. 처음(DOTOLI-373)에는 비활성 칸에서 강조를 끄고 숫자의 비활성 색을 썼는데, 그 때문에 소비 앱 QA에서 「오늘」이 회색으로 나와 12/23 사용자 결정으로 바꿨습니다. 규칙은 `resolveCalendarDayLabelColor` 한 곳에 있습니다.
+
+  **선택 칸은 라벨을 그리지 않습니다** (12/23 사용자 결정). `selectedType`이 `none`이 아니면(`selected` · `start` · `middle` · `end`) 라벨 글자를 숨기고 자리(13)만 둡니다. 예전에는 흰색으로 남겼습니다. 이 판정과 막대 판정은 `resolveCalendarDayLabel` 한 곳에 있습니다.
+
+- **선택 배경이 기간 막대를 덮습니다** (12/23 사용자 결정, Figma `1517:2801`). 선택 배경이 48 칸을 통째로 칠하므로 선택 칸에서는 막대를 아예 그리지 않습니다. 기간 글자도 같이 숨깁니다. 기간 이름은 `aria-label`에 남습니다.
+
+- **기간 시작 칸은 날짜 라벨 대신 기간 글자를 그립니다.** `start` · `single` 칸에 `markedLabel`이 있으면 「오늘」 같은 날짜 라벨은 숨깁니다. `middle` · `end` 칸은 막대 위에 날짜 라벨을 그대로 얹습니다(Figma 규칙 문구). 하루짜리 기간이 오늘이어도 「주문중지」가 보입니다.
+
+- **비활성 칸에도 막대를 그립니다.** Figma에 `disabled=true` × `markedType` 변형이 있고, 종료일 수정 달력이 상한 밖의 다음 중지 기간을 이렇게 보여 줍니다. 숫자만 비활성 색이 되고 막대와 글자는 그대로입니다. 그래서 `Calendar`는 `disabledDates`와 상관없이 `markedRanges`를 계산합니다.
+
+- **막대는 숫자 밑, 기간 글자는 옆 칸 위에 그립니다.** 버튼을 `relative isolate`로 두고 막대를 `-z-10`으로 깔아 숫자와 라벨이 막대 위에 옵니다. 칸마다 stacking context라 뒤 칸이 앞 칸 위에 그려지므로, 넘친 기간 글자가 오른쪽 칸 막대에 가리지 않게 글자가 있는 칸만 `z-[1]`로 올립니다.
+
+- **기간 글자는 날짜 라벨과 같은 `caption-xs`를 씁니다.** Figma 기간 글자는 Medium 11 · 행간 16인데 텍스트 스타일이 연결돼 있지 않고, biz-ui 타이포 토큰에 11px가 없습니다. 토큰 밖 값은 쓰지 않기로 해서(12/23 결정) 날짜 라벨(오늘 · 공휴일)과 같은 `caption-xs` 10으로 맞췄습니다. 아래 「디자인 확인 필요」에 올렸습니다.
 
   **Figma `hasLabel`은 prop으로 열지 않고 `label` 유무로 파생합니다.** DOTOLI-373에서 연 `hasLabelSlot`(라벨 없이 자리만 비움)은 자리가 늘 있게 되면서 할 일이 없어져 DOTOLI-374에서 지웠습니다. 라벨은 `day`가 없는 칸(`dateOnly`)에서만 그립니다. Figma 라벨 심볼이 `dateOnly`에만 있습니다.
 
@@ -176,7 +204,9 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | `onClick`      |      | —          |                                                          |
 | `onDisabledClick` |   | —          | 비활성 칸 탭. 넘기면 `aria-disabled`로 그림 (DOTOLI-360) |
 | `label`        |      | —          | 숫자 아래 10px 라벨. `dateOnly`에서만 그림 (DOTOLI-373). 단독으로 쓸 때는 `aria-label`에도 라벨 문구를 넣음 |
-| `labelTheme`   |      | `'default'` | `'default'`(숫자 색) · `'primary'` · `'gray'`. 선택 · 비활성 칸에서는 무시 |
+| `labelTheme`   |      | `'default'` | `'default'`(숫자 색) · `'primary'` · `'gray'`. 비활성 칸에서도 강조. 선택 칸은 라벨을 그리지 않음 |
+| `markedType`   |      | `'none'`   | `'none'` · `'start'` · `'middle'` · `'end'` · `'single'`. 등록된 기간 막대. `dateOnly`에서만 그림 |
+| `markedLabel`  |      | —          | 막대 시작 칸(`start` · `single`)에 날짜 라벨 대신 그리는 글자. 단독으로 쓸 때는 `aria-label`에도 넣음 |
 | `className`    |      | —          | 버튼에 적용                                              |
 
 ```tsx
@@ -215,7 +245,11 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | 상호작용                    | `hover` · `pressed` 정의가 없습니다. 터치 타깃이라 `pressed`가 주력인데 눌린 피드백이 없습니다                                  |
 | 포커스 링                   | 정의가 없습니다 — 계열 전체가 같은 상태입니다 (CLAUDE.md 「폼 컨트롤 공통 7」)                                                  |
 | 긴 라벨                      | 라벨을 줄바꿈 없이 그려서 4글자가 넘으면 48 칸 밖으로 넘칩니다. 최대 글자 수나 말줄임 규칙이 있는지 (DOTOLI-373) |
-| 선택 · 비활성 칸의 강조 라벨 | Figma에서 선택 · 비활성 칸 인스턴스에 `primary` · `gray`를 고르면 그 색으로 보입니다. 코드는 상태 색이 이기므로 시안에 그렇게 그리지 않는지 (DOTOLI-373) |
+| 기간 글자 크기 | Figma는 11(스타일 미연결)인데 코드는 토큰 `caption-xs` 10으로 그렸습니다(12/23). Figma 기간 글자를 `caption-xs`로 고칠지 |
+| 기간이 주 · 달을 넘을 때 | 토요일에서 일요일로 넘어가면 다음 주 첫 칸이 `middle`이라 왼쪽 모서리와 글자가 없고, 다음 달 부분에도 글자가 없습니다. Figma가 이 경우를 정하지 않았습니다 |
+| 비활성 칸의 기간 글자 색 | 비활성이어도 `gray/600` 그대로입니다(Figma 변형 기준). 숫자만 흐려지는 게 맞는지 |
+| 긴 기간 글자 옆의 선택 칸 | 기간 글자가 두 칸을 넘을 만큼 길면 오른쪽 선택 배경 위로 회색 글자가 올라갑니다. 「주문중지」 4자는 한 칸 안에 들어가 지금 소비처에서는 생기지 않습니다 |
+| 비활성 공휴일 칸의 막대 | Figma에 변형이 없습니다. 숫자는 `red/200`, 막대는 다른 칸과 같게 그립니다 |
 
 ### Storybook
 
@@ -228,7 +262,8 @@ Figma: [CalendarDayButton 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlh
 | `States`  | `selectedType` 5행 × (비활성 · 휴일) 4열. **비활성 + 휴일이 타입마다 갈리는 자리** |
 | `Range`   | 7일을 붙여 놓고 **`start`~`end` 띠가 끊기지 않는지** — `middle`만 각진 이유 |
 | `DisabledClick` | 같은 비활성 칸에 `onDisabledClick` 유무만 바꿔, 색은 같고 탭만 받는지 |
-| `Label`   | `labelTheme` 3행 × 상태 6열. **선택 칸은 흰색, 비활성 칸은 숫자 색으로 강조가 꺼지는지**. 마지막 줄은 라벨 있는 칸 · 없는 칸 · 요일 칸을 붙여 숫자 높이 비교 |
+| `Label`   | `labelTheme` 3행 × 상태 6열. **비활성 칸도 강조색을 지키고, 선택 칸은 라벨이 없는지**. 마지막 줄은 라벨 있는 칸 · 없는 칸 · 요일 칸을 붙여 숫자 높이 비교 |
+| `Marked`  | Figma `markedType` 예시 세 줄 + 비활성 칸 막대 + 긴 기간 글자. **선택 배경이 막대를 덮는지, 넘친 글자가 옆 칸 막대에 가리지 않는지** |
 
 ---
 
@@ -539,6 +574,8 @@ return (
 
 - **날짜 라벨은 `dateLabels`로 받습니다 (DOTOLI-373).** `[{ dateString, label, labelTheme? }]`를 `Map`으로 바꿔 칸마다 찾습니다. 오늘이 언제인지, 해지일이 언제인지는 소비 앱이 정하고 DS는 그리기만 합니다(`holidays` · `disabledDates`와 같은 분업). 라벨 문구는 `formatCalendarDateLabel`에 넘겨 `aria-label` 끝에 붙입니다. 숫자가 늘 올라가 있으므로([`CalendarDayButton`](#calendardaybutton) 「구현 결정」) 주 묶음에 `mt-[6px]`을 늘 줘서 월 제목과 숫자 사이를 12로 둡니다. DOTOLI-373은 라벨이 있을 때만 거는 `CALENDAR_WEEKS_LABEL_SLOT_STYLE`이었고 DOTOLI-374에서 `CALENDAR_WEEKS_STYLE`에 합쳤습니다. 월 블록 안쪽 여백이라 블록 위치를 재서 스크롤하는 소비 앱 effect에는 영향이 없습니다.
 
+- **등록된 기간은 `markedRanges`로 받습니다.** 날짜마다 `resolveCalendarMarkedType`이 기간을 찾아 시작 · 끝이 같으면 `single`, 시작일 `start`, 끝일 `end`, 나머지 `middle`을 정합니다. 기간끼리 겹치지 않는다고 보고 처음 찾은 기간을 씁니다. 기간 이름은 기간 안 모든 날의 `aria-label` 끝에 붙여, 글자가 시작 칸에만 보여도 스크린 리더에는 날마다 읽힙니다. 시작일 · 끝일이 보이는 달 밖이어도 문자열 비교라 그대로 동작합니다.
+
 - **격자 시맨틱(`role='grid'`)을 아직 넣지 않았습니다.** [`CalendarDayButton`](#calendardaybutton)에서 미룬 자리인데, **여기서도 넣지 않았습니다** — `role='grid'`는 `row` · `gridcell`과 함께 가야 하고 그러면 `CalendarDayButton`의 `aria-pressed`를 `aria-selected`로 바꿔야 합니다. 요일 헤더를 가진 [`StickyCalendar`](#stickycalendar)까지 한 격자에 들어와야 열 머리가 성립하는데 **그 셋을 함께 감싸는 것은 `CalendarBottomSheet`(DOTOLI-274)**라, 거기서 세 컴포넌트를 한 번에 보고 정합니다.
 
 ### API
@@ -552,6 +589,7 @@ return (
 | `holidays`      |      | —       | `'YYYY-MM-DD'` 배열. **평일 공휴일만** — 주말은 컴포넌트가 스스로 칠함 |
 | `disabledDates` |      | —       | `'YYYY-MM-DD'` 배열                                          |
 | `dateLabels`    |      | —       | `[{ dateString, label, labelTheme? }]` (DOTOLI-373) |
+| `markedRanges`  |      | —       | `[{ startDate, endDate, markedLabel? }]`. 등록된 기간 막대. `disabledDates`와 상관없이 그림 |
 | `onDateClick`   |      | —       | `({ dateString }) => void`                                   |
 | `onDisabledDateClick` | | —     | `disabledDates` 칸 탭. `({ dateString }) => void`. 없으면 비활성 칸은 탭을 안 받음 (DOTOLI-360) |
 | `className`     |      | —       | 바깥 스택에 적용                                              |

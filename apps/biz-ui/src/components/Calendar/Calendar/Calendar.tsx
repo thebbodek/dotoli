@@ -11,6 +11,7 @@ const Calendar = ({
   holidays,
   disabledDates,
   dateLabels,
+  markedRanges,
   useRange = false,
   weekStartDay = CALENDAR_WEEK_START_DAYS.SUNDAY,
   className,
@@ -31,6 +32,7 @@ const Calendar = ({
           disabledSet={disabledSet}
           holidaySet={holidaySet}
           key={`${year}-${month}`}
+          markedRanges={markedRanges}
           month={month}
           selectedDates={selectedDates}
           useRange={useRange}

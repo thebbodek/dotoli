@@ -15,6 +15,14 @@ export interface CalendarDateLabel
     Required<Pick<CalendarDayButtonProps, 'label'>>,
     Pick<CalendarDayButtonProps, 'labelTheme'> {}
 
+export interface CalendarMarkedRange
+  extends Pick<CalendarDayButtonProps, 'markedLabel'> {
+  /** `YYYY-MM-DD` */
+  startDate: string;
+  /** `YYYY-MM-DD`. 하루짜리면 `startDate` 와 같다 */
+  endDate: string;
+}
+
 export interface CalendarProps
   extends Pick<HTMLAttributes<HTMLDivElement>, 'className'> {
   months: readonly CalendarMonthValue[];
@@ -23,6 +31,8 @@ export interface CalendarProps
   disabledDates?: readonly string[];
   /** 하나라도 있으면 모든 칸에 라벨 자리를 둬서 숫자 높이를 맞춘다 */
   dateLabels?: readonly CalendarDateLabel[];
+  /** 등록된 기간 막대. 표시만 하고 `disabledDates` 와 상관없이 그린다 */
+  markedRanges?: readonly CalendarMarkedRange[];
   useRange?: boolean;
   weekStartDay?: CalendarWeekStartDay;
   onDateClick?: (props: CalendarDateClickProps) => void;
@@ -34,7 +44,11 @@ export interface CalendarMonthProps
   extends CalendarMonthValue,
     Pick<
       CalendarProps,
-      'selectedDates' | 'useRange' | 'onDateClick' | 'onDisabledDateClick'
+      | 'selectedDates'
+      | 'markedRanges'
+      | 'useRange'
+      | 'onDateClick'
+      | 'onDisabledDateClick'
     >,
     Required<Pick<CalendarProps, 'weekStartDay'>> {
   holidaySet: ReadonlySet<string>;
@@ -49,3 +63,11 @@ export interface GenerateCalendarMonthWeeksProps
 export interface ResolveCalendarSelectedTypeProps
   extends Pick<CalendarProps, 'selectedDates' | 'useRange'>,
     CalendarDateClickProps {}
+
+export interface ResolveCalendarMarkedTypeProps
+  extends Pick<CalendarProps, 'markedRanges'>,
+    CalendarDateClickProps {}
+
+export interface CalendarDayMarked
+  extends Required<Pick<CalendarDayButtonProps, 'markedType'>>,
+    Pick<CalendarDayButtonProps, 'markedLabel'> {}

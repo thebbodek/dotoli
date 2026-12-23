@@ -1,5 +1,6 @@
 import {
   CALENDAR_DAY_LABEL_THEMES,
+  CALENDAR_DAY_MARKED_TYPES,
   CALENDAR_DAY_SELECTED_TYPES,
   CalendarDayButton,
   CalendarDayButtonProps,
@@ -72,6 +73,118 @@ const LABEL_STATE_COMBINATIONS: readonly {
   { name: '범위 중간', selectedType: CALENDAR_DAY_SELECTED_TYPES.MIDDLE },
 ];
 
+const MARKED_LABEL = '주문중지';
+
+const MARKED_LONG_LABEL = '주문 일시중지 기간';
+
+const MARKED_LONG_LABEL_DAYS = [
+  { date: 21, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+  { date: 22, markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE },
+  { date: 23, markedType: CALENDAR_DAY_MARKED_TYPES.END },
+  { date: 24 },
+  { date: 25, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+  {
+    date: 26,
+    markedType: CALENDAR_DAY_MARKED_TYPES.END,
+    selectedType: CALENDAR_DAY_SELECTED_TYPES.SELECTED,
+  },
+];
+
+// Figma 문서 프레임 302:1168 의 markedType 예시 세 줄
+const MARKED_ROWS: readonly {
+  name: string;
+  days: readonly Pick<
+    CalendarDayButtonProps,
+    | 'date'
+    | 'disabled'
+    | 'isHoliday'
+    | 'label'
+    | 'labelTheme'
+    | 'markedType'
+    | 'selectedType'
+  >[];
+}[] = [
+  {
+    name: '등록된 기간 21~27 · 새로 고르는 범위 23~25',
+    days: [
+      { date: 21, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+      { date: 22, markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE },
+      {
+        date: 23,
+        markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE,
+        selectedType: CALENDAR_DAY_SELECTED_TYPES.START,
+      },
+      {
+        date: 24,
+        markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE,
+        selectedType: CALENDAR_DAY_SELECTED_TYPES.MIDDLE,
+      },
+      {
+        date: 25,
+        markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE,
+        selectedType: CALENDAR_DAY_SELECTED_TYPES.END,
+        label: '오늘',
+        labelTheme: CALENDAR_DAY_LABEL_THEMES.PRIMARY,
+      },
+      { date: 26, markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE },
+      { date: 27, markedType: CALENDAR_DAY_MARKED_TYPES.END },
+    ],
+  },
+  {
+    name: '등록 21~24 · 22일 오늘 · 23일 공휴일 · 26일 하루짜리 + 오늘(라벨 숨김)',
+    days: [
+      { date: 21, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+      {
+        date: 22,
+        markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE,
+        label: '오늘',
+        labelTheme: CALENDAR_DAY_LABEL_THEMES.PRIMARY,
+      },
+      {
+        date: 23,
+        markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE,
+        isHoliday: true,
+        label: '공휴일',
+      },
+      { date: 24, markedType: CALENDAR_DAY_MARKED_TYPES.END },
+      { date: 25 },
+      {
+        date: 26,
+        markedType: CALENDAR_DAY_MARKED_TYPES.SINGLE,
+        label: '오늘',
+        labelTheme: CALENDAR_DAY_LABEL_THEMES.PRIMARY,
+      },
+      { date: 27 },
+    ],
+  },
+  {
+    name: '맞붙은 두 기간 21~24 · 25~27',
+    days: [
+      { date: 21, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+      { date: 22, markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE },
+      { date: 23, markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE },
+      { date: 24, markedType: CALENDAR_DAY_MARKED_TYPES.END },
+      { date: 25, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+      { date: 26, markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE },
+      { date: 27, markedType: CALENDAR_DAY_MARKED_TYPES.END },
+    ],
+  },
+  {
+    name: '비활성 칸의 막대(종료일 상한 밖 다음 기간)',
+    days: [
+      { date: 27 },
+      { date: 28, disabled: true, markedType: CALENDAR_DAY_MARKED_TYPES.START },
+      {
+        date: 29,
+        disabled: true,
+        markedType: CALENDAR_DAY_MARKED_TYPES.MIDDLE,
+      },
+      { date: 30, disabled: true, markedType: CALENDAR_DAY_MARKED_TYPES.END },
+      { date: 31, disabled: true },
+    ],
+  },
+];
+
 const meta = {
   title: 'core/biz-ui/CalendarDayButton',
   component: CalendarDayButton,
@@ -104,6 +217,19 @@ const meta = {
         defaultValue: { summary: CALENDAR_DAY_LABEL_THEMES.DEFAULT },
       },
     },
+    markedType: {
+      control: 'inline-radio',
+      options: Object.values(CALENDAR_DAY_MARKED_TYPES),
+      table: {
+        type: {
+          summary: generateArgTypeSummary({
+            options: Object.values(CALENDAR_DAY_MARKED_TYPES),
+          }),
+        },
+        defaultValue: { summary: CALENDAR_DAY_MARKED_TYPES.NONE },
+      },
+    },
+    markedLabel: { control: 'text' },
     disabled: { control: 'boolean' },
     onClick: { action: 'click' },
     onDisabledClick: { action: 'disabledClick' },
@@ -270,7 +396,7 @@ export const Range: Story = {
   ),
 };
 
-// 라벨 색은 숫자 색을 따르고 primary · gray 만 강조한다. 선택 · 비활성 칸은 강조를 무시하고 상태 색을 쓴다
+// 라벨 색은 숫자 색을 따르고 primary · gray 만 강조한다. 비활성 칸도 강조를 지키고, 선택 칸은 라벨을 그리지 않는다
 export const Label: Story = {
   parameters: { controls: { disable: true } },
   render: ({ onClick }) => (
@@ -315,6 +441,47 @@ export const Label: Story = {
           />
           <CalendarDayButton date={15} onClick={onClick} />
           <CalendarDayButton date={16} day='수' onClick={onClick} />
+        </div>
+      </div>
+    </div>
+  ),
+};
+
+// 선택 배경이 막대를 덮고, 시작 칸은 날짜 라벨 대신 기간 글자를 그린다
+export const Marked: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ onClick }) => (
+    <div className={LIST_STYLE}>
+      {MARKED_ROWS.map(({ name, days }) => (
+        <div className={GROUP_STYLE} key={name}>
+          <Typography color='gray-500' variant='label-bold'>
+            {name}
+          </Typography>
+          <div className={RANGE_ROW_STYLE}>
+            {days.map((day) => (
+              <CalendarDayButton
+                {...day}
+                key={day.date}
+                markedLabel={MARKED_LABEL}
+                onClick={onClick}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+      <div className={GROUP_STYLE}>
+        <Typography color='gray-500' variant='label-bold'>
+          긴 기간 글자가 옆 칸 막대 · 선택 배경 위로 넘치는지
+        </Typography>
+        <div className={RANGE_ROW_STYLE}>
+          {MARKED_LONG_LABEL_DAYS.map((day) => (
+            <CalendarDayButton
+              {...day}
+              key={day.date}
+              markedLabel={MARKED_LONG_LABEL}
+              onClick={onClick}
+            />
+          ))}
         </div>
       </div>
     </div>

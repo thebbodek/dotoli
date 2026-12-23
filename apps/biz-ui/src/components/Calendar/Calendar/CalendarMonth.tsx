@@ -8,6 +8,7 @@ import {
 import { CalendarMonthProps } from '@/components/Calendar/Calendar/types';
 import {
   generateCalendarMonthWeeks,
+  resolveCalendarMarkedType,
   resolveCalendarSelectedType,
 } from '@/components/Calendar/Calendar/utils';
 import { CalendarDayButton } from '@/components/Calendar/CalendarDayButton';
@@ -26,6 +27,7 @@ const CalendarMonth = ({
   holidaySet,
   disabledSet,
   dateLabelMap,
+  markedRanges,
   useRange,
   weekStartDay,
   onDateClick,
@@ -56,6 +58,10 @@ const CalendarMonth = ({
               }
 
               const dateLabel = dateLabelMap.get(cell.dateString);
+              const { markedType, markedLabel } = resolveCalendarMarkedType({
+                dateString: cell.dateString,
+                markedRanges,
+              });
 
               return (
                 <CalendarDayButton
@@ -64,6 +70,7 @@ const CalendarMonth = ({
                     month,
                     date: cell.date,
                     label: dateLabel?.label,
+                    markedLabel,
                   })}
                   selectedType={resolveCalendarSelectedType({
                     dateString: cell.dateString,
@@ -76,6 +83,8 @@ const CalendarMonth = ({
                   key={cell.dateString}
                   label={dateLabel?.label}
                   labelTheme={dateLabel?.labelTheme}
+                  markedLabel={markedLabel}
+                  markedType={markedType}
                   onDisabledClick={
                     onDisabledDateClick
                       ? () =>
