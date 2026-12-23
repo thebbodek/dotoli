@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.96
+
+### Patch Changes
+
+- 6f98b55: DOTOLI-379 biz-ui > Calendar > 등록 기간 막대 추가 · 날짜 라벨 규칙 수정
+
 ## 0.0.95
 
 ### Patch Changes
