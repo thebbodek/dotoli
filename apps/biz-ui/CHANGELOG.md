@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.97
+
+### Patch Changes
+
+- 881811b: DOTOLI-380 biz-ui > OrderBox > 수량 0 「0박스」 · 미주문 회색 「주문 없음」 구분
+
 ## 0.0.96
 
 ### Patch Changes
