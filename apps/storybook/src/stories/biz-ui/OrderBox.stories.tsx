@@ -18,10 +18,10 @@ const ITEMS: OrderBoxItem[] = [
   { packageName: '수저', boxCount: 1, unitCount: 50 },
 ];
 
-const PARTIAL_ZERO_ITEMS: OrderBoxItem[] = [
+const NO_ORDER_AND_ZERO_ITEMS: OrderBoxItem[] = [
   { packageName: '4찬 식판', boxCount: 4, unitCount: 80 },
   { packageName: '국그릇', boxCount: 0, unitCount: 0 },
-  { packageName: '수저', boxCount: 0, unitCount: 0 },
+  { packageName: '수저', boxCount: null, unitCount: 0 },
 ];
 
 const LONG_NAME_ITEMS: OrderBoxItem[] = [
@@ -44,15 +44,27 @@ const CHANGED_ITEMS: OrderBoxItem[] = [
     packageName: '국그릇',
     boxCount: 2,
     unitCount: 40,
-    previous: { boxCount: 0, unitCount: 0 },
+    previous: { boxCount: null, unitCount: 0 },
   },
   {
     packageName: '수저',
-    boxCount: 0,
+    boxCount: null,
     unitCount: 0,
     previous: { boxCount: 5, unitCount: 100 },
   },
-  { packageName: '컵', boxCount: 1, unitCount: 50 },
+  {
+    packageName: '컵',
+    boxCount: 0,
+    unitCount: 0,
+    previous: { boxCount: 3, unitCount: 150 },
+  },
+  {
+    packageName: '물병',
+    boxCount: 1,
+    unitCount: 20,
+    previous: { boxCount: 0, unitCount: 0 },
+  },
+  { packageName: '쟁반', boxCount: 1, unitCount: 50 },
 ];
 
 interface EmptyCase extends Pick<OrderBoxProps, 'emptyLabel'> {
@@ -100,9 +112,9 @@ type Story = StoryObj<typeof OrderBox>;
 
 export const Default: Story = {};
 
-export const PartialZero: Story = {
+export const NoOrderAndZero: Story = {
   args: {
-    items: PARTIAL_ZERO_ITEMS,
+    items: NO_ORDER_AND_ZERO_ITEMS,
   },
 };
 

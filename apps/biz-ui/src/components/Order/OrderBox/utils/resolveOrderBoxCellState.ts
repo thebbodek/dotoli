@@ -6,7 +6,7 @@ export const resolveOrderBoxCellState = ({
   previous,
   isMuted,
 }: ResolveOrderBoxCellStateProps) => {
-  if (!boxCount && !previous) return ORDER_BOX_CELL_STATES.EMPTY;
+  if (boxCount === null && !previous) return ORDER_BOX_CELL_STATES.EMPTY;
 
   if (isMuted) return ORDER_BOX_CELL_STATES.MUTED;
 

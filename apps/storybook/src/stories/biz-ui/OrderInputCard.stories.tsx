@@ -15,7 +15,7 @@ import { Meta, StoryObj } from '@storybook/react';
 const ITEMS: OrderBoxItem[] = [
   { packageName: '4찬 식판', boxCount: 4, unitCount: 80 },
   { packageName: '국그릇', boxCount: 0, unitCount: 0 },
-  { packageName: '수저', boxCount: 0, unitCount: 0 },
+  { packageName: '수저', boxCount: null, unitCount: 0 },
 ];
 
 const CARD_WIDTH_STYLE = 'w-[340px]';

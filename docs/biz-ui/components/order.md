@@ -30,14 +30,14 @@ Figma: [Order 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 
 ## OrderBox
 
-날짜 하나의 주문을 패키지마다 한 줄씩 적는 상자입니다. 왼쪽 패키지명, 오른쪽 수량(「4박스 (80개)」)이고, 박스 수가 0인 줄은 「주문 없음」으로 흐리게 그립니다. DOTOLI-355에서 DS Figma가 다시 출처가 됐습니다. 세트 `OrderBox`(`169:688`)의 `default`(`169:687`) · `empty`(`179:577`)와 한 줄 세트 `OrderBoxCell`(`169:530`)입니다. 지난 결정은 아래 「이력」에 있습니다.
+날짜 하나의 주문을 패키지마다 한 줄씩 적는 상자입니다. 왼쪽 패키지명, 오른쪽 수량(「4박스 (80개)」)이고, 미주문(`boxCount` `null`) 줄은 「주문 없음」으로 흐리게, 0으로 발주한 줄은 「0박스」로 그립니다. DOTOLI-355에서 DS Figma가 다시 출처가 됐습니다. 세트 `OrderBox`(`169:688`)의 `default`(`169:687`) · `empty`(`179:577`)와 한 줄 세트 `OrderBoxCell`(`169:530`)입니다. 지난 결정은 아래 「이력」에 있습니다.
 
 ### Variant 축
 
 | Figma | 구현 |
 | --- | --- |
 | `OrderBox` `variant` `default` · `empty` | prop이 아니라 `items` 유무로 파생 |
-| `OrderBoxCell` `state` `default` · `muted` · `empty` | `empty`는 `boxCount === 0`이고 `previous`가 없을 때, `muted`는 비공개 `isMuted`(쓰는 곳은 `OrderInputCard`의 잠긴 주문 패널) |
+| `OrderBoxCell` `state` `default` · `muted` · `empty` | `empty`는 `boxCount === null`이고 `previous`가 없을 때(DOTOLI-380), `muted`는 비공개 `isMuted`(쓰는 곳은 `OrderInputCard`의 잠긴 주문 패널) |
 | 「예정 값 강조」 셀 (DS 심볼 없음, 고객앱 시안 C4 `1519:255` 로컬 오버라이드) | `OrderBoxItem.previous` 유무로 파생 (DOTOLI-378) |
 
 ### 실측 스펙
@@ -56,13 +56,13 @@ Figma: [Order 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 ### 결정
 
 - **상자형 하나만 남겼습니다(DOTOLI-355, 11/26 사용자 결정).** DS Figma 세트에 `default` · `empty`만 남아서 `variant`(`list` · `box`)를 지웠습니다. `list`는 아티팩트 Q1의 14px 글자 목록이었고 소비 앱 카드 안(`OrderDayCard` · `OrderConfirmRow` · `FixedOrderDayItem`)에서 썼습니다. 그 세 곳은 버전을 올리면 상자로 바뀝니다. Figma에 없는 변형을 코드만 들고 있지 않기로 했습니다.
-- **수량은 숫자로 받고 DS가 조립합니다.** `OrderBoxItem`이 `{ packageName, boxCount, unitCount }`이고, 「4박스 (80개)」 표기와 0일 때의 「주문 없음」을 DS가 만듭니다(`generateOrderBoxQuantityLabel`, `ORDER_BOX_QUANTITY_UNITS`). DOTOLI-335가 「단위 · 구분자는 도메인 규칙이라 소비 앱이 조립」으로 정했던 것을 뒤집었습니다. Figma `OrderBoxCell`이 `quantity`를 「4박스 (80개)」 하나로 고정해 그렸고, 0일 때의 문구와 색이 같은 판정(박스 수 0)에서 나와서 숫자를 받아야 한 곳에서 정해집니다. 표기가 「5박스 · 125개」에서 「5박스 (125개)」로 바뀝니다.
-- **0 판정은 `boxCount`만 봅니다.** 박스가 0인데 내품이 남는 데이터는 없다고 봤습니다. `unitCount`는 표기에만 씁니다.
+- **수량은 숫자로 받고 DS가 조립합니다.** `OrderBoxItem`이 `{ packageName, boxCount, unitCount }`이고, 「4박스 (80개)」 · 「0박스」 · 「주문 없음」 표기를 DS가 만듭니다(`generateOrderBoxQuantityLabel`, `ORDER_BOX_QUANTITY_UNITS`). DOTOLI-335가 「단위 · 구분자는 도메인 규칙이라 소비 앱이 조립」으로 정했던 것을 뒤집었습니다. Figma `OrderBoxCell`이 `quantity`를 「4박스 (80개)」 하나로 고정해 그렸고, 미주문일 때의 문구와 색이 같은 판정(`boxCount` null)에서 나와서 숫자를 받아야 한 곳에서 정해집니다. 표기가 「5박스 · 125개」에서 「5박스 (125개)」로 바뀝니다.
+- **미주문은 `boxCount: null`, 0은 0입니다(DOTOLI-380, 12/22 사용자 결정).** 고객앱 주문 기록 api가 패키지 수량을 null(미주문)과 0(0으로 발주)으로 나눠 내려 주는데, 종전에는 둘 다 `!boxCount`로 판정해 회색 「주문 없음」이 됐고 QA에서 지적됐습니다(biz-customer-app BP-438). 박스를 그리는 모든 화면 공통으로 null만 회색 「주문 없음」, 0은 「0박스」(개수 괄호 없음, 다른 수량과 같은 글자색), N은 「N박스 (M개)」입니다. 별도 플래그(`isNoOrder`)는 DOTOLI-355에서 지운 방식이고 `boxCount`와 어긋나는 조합이 생겨 되살리지 않고, 타입을 `number | null`로 넓혔습니다. 숫자만 넘기는 기존 코드는 그대로 컴파일됩니다. `unitCount`는 `number` 그대로이고 `boxCount`가 null이거나 0이면 표기에 쓰지 않습니다. 0 판정은 COM-017(「미주문과 주문 수량 0은 서로 다른 상태」)과도 맞습니다.
 - **한 줄은 비공개 `OrderBoxCell`입니다.** 이름은 Figma 세트를 따라 DOTOLI-335의 `OrderBoxRow`에서 되돌렸고, 배럴로 내보내지 않습니다. 마크업이 `<dt>` · `<dd>`라 `<dl>` 밖에서는 쓸 수 없고, 소비 앱 진입점은 완성된 컴포넌트(`OrderBox` · `OrderInputCard`)뿐이라는 원칙(`apps/biz-ui/CLAUDE.md` 코드 규칙 1)을 따랐습니다. 단독으로 쓰는 화면이 확인되면 그때 엽니다.
 - **목록은 비공개 `OrderBoxList`이고 `OrderInputCard`도 씁니다(DOTOLI-354).** `<dl>`만 그리고 바탕 · 테두리 · padding은 쓰는 쪽이 `className`으로 얹습니다. DOTOLI-354의 글자 묶음 레코드(`OrderBoxListStyles`)는 두 곳 글자가 Figma에서 같아져 지웠고, 남은 차이는 `isMuted` 하나입니다.
 - **이전 → 새 수량은 `previous`로 받습니다(DOTOLI-378).** 고객앱 고정주문 「바뀌는 수량」 시트가 요일별로 바뀐 패키지만 「6박스 (450개) → 8박스 (600개)」로 보여 주려고 넣었습니다. 고객앱 변경 이력이 같은 표기를 로컬로 그리고 있어 DS로 올렸습니다. `previous`는 `{ boxCount, unitCount }` 묶음이라 박스 수만 넘기고 개수를 빠뜨릴 수 없고, 양쪽 다 `generateOrderBoxQuantityLabel`로 조립해 표기 규칙이 한 곳에 남습니다. 이전 값에도 개수를 붙인 것은 사용자 결정입니다(12/21). 소비 앱 사용처가 전부 `unitCount`를 `boxCount × unitsPerBox`로 채우고 있어 박스만 쓰는 곳은 없습니다(biz-customer-app dev · stage, 12/21).
-- **0인 쪽은 「주문 없음」입니다.** 「주문 없음 → 2박스 (40개)」, 「5박스 (100개) → 주문 없음」. 시안 초안은 「없음」으로 그렸지만 주문 정책서 §1-10과 변경 이력 표기를 따랐습니다(사용자 결정). 0 처리가 `generateOrderBoxQuantityLabel` 안으로 들어가 변경 없는 줄도 같은 함수를 탑니다.
-- **색은 둘로만 나눕니다(12/21 사용자 결정).** 이전 값과 화살표는 셀이 원래 쓰는 색(`default` `gray-800`, `muted` `gray-500`)이고, 새 값은 `blue-600`입니다. 새 값이 「주문 없음」이어도 파랑입니다. `previous`가 있는 줄은 박스 수가 0이어도 `empty`(`gray-400`)로 흐리게 그리지 않습니다. 시안 초안의 `gray-500` · `gray-400` 분리는 걷었고, 화살표는 「→」(U+2192)입니다. 시안은 「➔」(U+2794)지만 Pretendard 에 없는 글자라 기기 기호 폰트의 굵은 화살표로 그려져서, 고객앱 변경 이력과 같은 가는 화살표로 바꿨습니다(12/21 사용자 결정). 고객앱 변경 이력 InfoField(이전 값 `gray-700`)와는 각자 원래 글자색을 따르는 것이라 맞추지 않았습니다.
+- **변경 표기도 같은 규칙입니다.** null인 쪽은 「주문 없음」(「주문 없음 → 2박스 (40개)」), 0인 쪽은 「0박스」(「3박스 (150개) → 0박스」)입니다. DOTOLI-378에서는 0인 쪽을 「주문 없음」으로 그렸고 DOTOLI-380에서 null로 옮겼습니다. 시안 초안의 「없음」 대신 주문 정책서 §1-10과 변경 이력 표기를 따른 것은 그대로입니다(사용자 결정). 판정이 `generateOrderBoxQuantityLabel` 안에 있어 변경 없는 줄도 같은 함수를 탑니다.
+- **색은 둘로만 나눕니다(12/21 사용자 결정).** 이전 값과 화살표는 셀이 원래 쓰는 색(`default` `gray-800`, `muted` `gray-500`)이고, 새 값은 `blue-600`입니다. 새 값이 「주문 없음」이어도 파랑입니다. `previous`가 있는 줄은 박스 수가 null이어도 `empty`(`gray-400`)로 흐리게 그리지 않습니다. 시안 초안의 `gray-500` · `gray-400` 분리는 걷었고, 화살표는 「→」(U+2192)입니다. 시안은 「➔」(U+2794)지만 Pretendard 에 없는 글자라 기기 기호 폰트의 굵은 화살표로 그려져서, 고객앱 변경 이력과 같은 가는 화살표로 바꿨습니다(12/21 사용자 결정). 고객앱 변경 이력 InfoField(이전 값 `gray-700`)와는 각자 원래 글자색을 따르는 것이라 맞추지 않았습니다.
 - **화살표는 `aria-hidden`이고 대신 `sr-only` 「에서」를 읽힙니다.** 「6박스 (450개) 에서 8박스 (600개)」로 읽힙니다. 글리프 이름을 그대로 읽히지 않으려는 것입니다.
 - **같은 값이 와도 화살표를 그립니다.** 바뀐 패키지만 `previous`를 넘기는 것은 소비 앱 몫입니다.
 - **`emptyLabel`과 기본값 `주문 없음`은 그대로입니다(DOTOLI-288).** 줄의 「주문 없음」(`ORDER_BOX_NO_ORDER_LABEL`)과 같은 값을 씁니다. Figma 빈 상자 글자(「오늘은 배송이 없습니다」)는 자리표시자로 봤습니다.
@@ -75,7 +75,7 @@ Figma: [Order 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 
 | prop | 필수 | 기본값 | 비고 |
 | --- | --- | --- | --- |
-| `items` | ✅ | — | `OrderBoxItem[]`(`{ packageName, boxCount, unitCount, previous? }`). 빈 배열이면 빈 상자. `previous`(`OrderBoxQuantity`, `{ boxCount, unitCount }`)가 있으면 「이전 → 새」 |
+| `items` | ✅ | — | `OrderBoxItem[]`(`{ packageName, boxCount, unitCount, previous? }`). `boxCount`는 `number \| null`(null = 미주문). 빈 배열이면 빈 상자. `previous`(`OrderBoxQuantity`, `{ boxCount, unitCount }`)가 있으면 「이전 → 새」 |
 | `emptyLabel` | | `'주문 없음'` | 기본값은 `ORDER_BOX_EMPTY_LABEL` |
 | `className` | | — | 비어 있으면 `<p>`, 아니면 `<dl>`에 붙음 |
 
@@ -96,9 +96,9 @@ Figma: [Order 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIOH/-Desig
 | 스토리 | 보는 것 |
 | --- | --- |
 | `Default` | 컨트롤 패널. 패키지 3개 |
-| `PartialZero` | 일부 패키지만 0. 「주문 없음」 `gray-400` |
+| `NoOrderAndZero` | N · 0 · null 줄이 섞인 상자. 「0박스」 `gray-800`, 「주문 없음」 `gray-400` |
 | `LongName` | 긴 패키지명이 줄바꿈되고 수량은 한 줄로 남는 것 |
-| `Changed` | `previous` 있는 줄 3종(증가 · 없음에서 · 없음으로)과 변경 없는 줄이 섞인 상자 |
+| `Changed` | `previous` 있는 줄 5종(증가 · 미주문에서 · 미주문으로 · 0으로 · 0에서)과 변경 없는 줄이 섞인 상자 |
 | `Empty` | 빈 상자 기본 문구 ↔ `emptyLabel` 지정 |
 
 ### 디자인 확인 필요
@@ -340,7 +340,7 @@ Figma: 컴포넌트 세트 `309:1965`(문서 `302:1204`). 심볼 12개이고 이
 | `zero` | gray outlined 「주문 수정」 | 없음 |
 | `ordered` | primary outlined 「주문 수정」 | 열림 `blue/50`, 잠김 `gray/100` + 줄 `muted`(`gray/500`) |
 
-잠기면 버튼이 없습니다. 0인 줄은 잠김과 상관없이 OrderBoxCell `empty`(`gray/400`, 「주문 없음」)입니다.
+잠기면 버튼이 없습니다. 미주문(null) 줄은 잠김과 상관없이 OrderBoxCell `empty`(`gray/400`, 「주문 없음」)이고, 0인 줄은 「0박스」로 다른 수량 줄과 같은 색입니다(DOTOLI-380).
 
 ### 결정
 
@@ -352,7 +352,7 @@ Figma: 컴포넌트 세트 `309:1965`(문서 `302:1204`). 심볼 12개이고 이
 - **모양은 `resolveOrderInputCardAppearance`가 먼저 셋으로 줄입니다.** 12 심볼을 한 레코드에 펼치면 같은 값이 반복되고, 실제로 다른 값은 「흐린 카드인가」와 `orderStatus`뿐이라 `unset` · `ordered` · `muted` 세 모양(`ORDER_INPUT_CARD_STYLES`)과 휴일 요일 원 하나로 다 그려집니다.
 - **흐린 카드에는 휴일 빨강을 얹지 않습니다.** 종전 결정(디자이너 확인)과 같고, DS 개편 Figma도 그렇게 그렸습니다. 종전에는 `inputRequired`일 때만 빨강이었는데 이제 `ordered`(열림)도 빨강입니다.
 - **날짜 색은 `gray/700`입니다.** 종전 `gray/800`에서 OrderDateInfo `default`로 맞췄습니다(DS 개편에서 날짜 기본색을 `gray/700`으로 통일).
-- **잠긴 `ordered` 패널은 줄을 흐리게(`muted`) 그립니다.** 패널 바탕이 `gray/100`으로 바뀌고 수량 있는 줄이 `gray/500`이 됩니다. 0인 줄은 원래 `gray/400`이라 그대로입니다. OrderBoxList에 비공개 `isMuted`로 넘깁니다.
+- **잠긴 `ordered` 패널은 줄을 흐리게(`muted`) 그립니다.** 패널 바탕이 `gray/100`으로 바뀌고 수량 있는 줄(0 포함)이 `gray/500`이 됩니다. 미주문 줄은 원래 `gray/400`이라 그대로입니다. OrderBoxList에 비공개 `isMuted`로 넘깁니다.
 - **수량 패널은 `ordered` 전용입니다.** `items`를 넘겨도 다른 상태에서는 그리지 않습니다(종전과 같음).
 - **수량은 [OrderBox](#orderbox)와 같은 `OrderBoxItem`(`{ packageName, boxCount, unitCount }`)입니다.** DOTOLI-355에서 OrderBox가 숫자를 받아 「4박스 (80개)」를 조립하게 되면서 종전 `OrderInputCardItem`(`name` · `quantity` · `quantityLabel`)을 지웠습니다. 표기 규칙이 한 곳(`generateOrderBoxQuantityLabel`)에만 있습니다.
 - **카드가 심볼보다 2px 낮습니다.** 테두리를 `inset-ring`으로 그려 레이아웃을 차지하지 않아서입니다(종전과 같음).

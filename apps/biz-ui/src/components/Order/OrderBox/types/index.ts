@@ -6,7 +6,7 @@ export type OrderBoxCellState =
   (typeof ORDER_BOX_CELL_STATES)[keyof typeof ORDER_BOX_CELL_STATES];
 
 export interface OrderBoxQuantity {
-  boxCount: number;
+  boxCount: number | null;
   unitCount: number;
 }
 

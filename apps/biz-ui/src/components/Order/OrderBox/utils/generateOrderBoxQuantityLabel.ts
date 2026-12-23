@@ -8,9 +8,11 @@ export const generateOrderBoxQuantityLabel = ({
   boxCount,
   unitCount,
 }: GenerateOrderBoxQuantityLabelProps) => {
-  if (!boxCount) return ORDER_BOX_NO_ORDER_LABEL;
+  if (boxCount === null) return ORDER_BOX_NO_ORDER_LABEL;
 
   const { BOX, UNIT } = ORDER_BOX_QUANTITY_UNITS;
+
+  if (boxCount === 0) return `${boxCount}${BOX}`;
 
   return `${boxCount}${BOX} (${unitCount}${UNIT})`;
 };

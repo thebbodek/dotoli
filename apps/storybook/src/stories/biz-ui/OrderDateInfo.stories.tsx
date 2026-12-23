@@ -83,7 +83,7 @@ const ORDER_DAYS: OrderDayCase[] = [
     props: { title: '12일(목)' },
     items: [
       { packageName: '4찬 식판', boxCount: 4, unitCount: 80 },
-      { packageName: '국그릇', boxCount: 0, unitCount: 0 },
+      { packageName: '국그릇', boxCount: null, unitCount: 0 },
     ],
   },
   {

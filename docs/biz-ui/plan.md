@@ -364,6 +364,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 고객앱 BP-386(고정주문 예정 카드 · 바뀌는 수량 시트)이 요일별로 바뀐 패키지만 「6박스 (450개) ➔ 8박스 (600개)」로 보여 주려다 나온 작업입니다(12/21 발행, 에픽 DOTOLI-212 · Sprint 15). 시안은 `1XFNe18voQAN71SyqCl4qV` C4 `1502:146`, 색 · 화살표는 진주님 결정입니다.
 
+### biz-ui OrderBox 수량 0 · 미주문 구분
+
+- [x] DOTOLI-380 biz-ui > OrderBox > 수량 0 「0박스」 · 미주문 회색 「주문 없음」 구분
+
+고객앱 1차 QA 주문 관리 묶음(BP-438)에서 주문 기록 api의 null(미주문)과 0(0으로 발주)이 둘 다 회색 「주문 없음」으로 그려진다고 지적된 것을 푼 작업입니다(12/23). 규칙은 진주님 12/22 결정이고, 고객앱은 DS 배포 전까지 로컬 `OrderDayBox`로 같은 모양을 그립니다.
+
 ---
 
 ## 태스크 상세
@@ -499,6 +505,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-377 | `SelectionItem` · `ActionSelectionItem` 카드 `h-[56px]` → `min-h-[56px] py-[14px]`, 라벨 `truncate` → `whitespace-pre-line break-keep wrap-break-word`. `InputField` `select`만 틀 `min-h-[70px]` · 내용 `min-h-[46px]`, 값 줄을 흐름 배치(`pt-[19px]` · `justify-end`)로 바꾸고 값 · 플레이스홀더 `truncate` → `whitespace-pre-line break-keep wrap-break-word`. 한 줄은 56 · 70 그대로, 두 줄이면 80.2 · 95.2. 배지 · 캐럿은 세로 가운데. prop 변화 없는 기본 동작 변경 | [components/selection-item.md](./components/selection-item.md) · [components/input.md](./components/input.md) |
 | DOTOLI-378 | `OrderBoxItem`에 선택 필드 `previous`(`OrderBoxQuantity`, `{ boxCount, unitCount }`) 추가. 있으면 「이전 ➔ 새」로 그리고 이전 값 · 화살표는 셀 색(`gray-800` · 잠김 `gray-500`), 새 값 `blue-600`, 0인 쪽은 「주문 없음」. `previous` 있는 줄은 `empty`로 흐리지 않음. 화살표 `aria-hidden` + `sr-only` 「에서」. 0 처리를 `generateOrderBoxQuantityLabel` 안으로 옮김. 비파괴 | [components/order.md](./components/order.md) |
 | DOTOLI-379 | `CalendarDayButton`에 등록된 기간 막대 `markedType`(`none` · `start` · `middle` · `end` · `single`) · `markedLabel`, `Calendar`에 `markedRanges` 추가(Figma `1517:2801` · `1520:2842`). 막대 `gray/100` 높이 16 · 아래 2, 시작 · 하루짜리 칸은 날짜 라벨 대신 기간 글자(11 Medium, 토큰 밖), 비활성 칸에도 그림. 선택 배경이 막대를 덮어 선택 칸은 막대 · 라벨을 그리지 않음. 라벨 강조(`primary` · `gray`)를 비활성 칸에서도 지킴(오늘 회색 QA, 12/23 사용자 결정). 선택 칸 라벨 흰색 → 숨김은 동작 변경, 기간 막대는 비파괴 | [components/calendar.md](./components/calendar.md) |
+| DOTOLI-380 | `OrderBoxQuantity.boxCount`를 `number \| null`로 넓힘. null(미주문)만 「주문 없음」 · `empty`(`gray-400`), 0은 「0박스」(개수 괄호 없음, 셀 색 `gray-800` · 잠김 `gray-500`), N은 「N박스 (M개)」. `previous`도 같은 규칙(「3박스 (150개) → 0박스」). `OrderInputCard` 패널도 같이 바뀜. 타입은 비파괴이나 0을 미주문으로 넘기던 소비 앱은 표시가 바뀌는 동작 변경 | [components/order.md](./components/order.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 
