@@ -1,9 +1,13 @@
 import { InputHTMLAttributes, RefAttributes } from 'react';
 
-import { SelectionItemOption } from '@/components/SelectionItem/shared/types';
+import {
+  SelectionItemBorderOption,
+  SelectionItemOption,
+} from '@/components/SelectionItem/shared/types';
 
 export interface SelectionItemProps
   extends SelectionItemOption,
+    SelectionItemBorderOption,
     Pick<
       InputHTMLAttributes<HTMLInputElement>,
       'className' | 'id' | 'name' | 'value'

@@ -25,10 +25,14 @@ const meta = {
       control: 'boolean',
       type: { name: 'boolean', required: true },
     },
+    hasBorder: {
+      control: 'boolean',
+    },
   },
   args: {
     label: '최고의 맛 한식뷔페',
     checked: false,
+    hasBorder: false,
     onChange: () => {},
   },
 } satisfies Meta<SelectionItemProps>;
@@ -57,6 +61,34 @@ export const States: Story = {
           <SelectionItem checked={checked} label={label} onChange={onChange} />
         </Flex>
       ))}
+    </Flex>
+  ),
+};
+
+// 흰 배경 위에서 미선택 카드의 경계를 보이게 하는 축. 선택 상태는 hasBorder와 무관하다
+export const Border: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ label, onChange }) => (
+    <Flex className={DOCUMENT_FRAME_WIDTH} direction='column' gap='12'>
+      {BOOLEAN_VALUES.map((hasBorder) =>
+        BOOLEAN_VALUES.map((checked) => (
+          <Flex
+            direction='column'
+            gap='8'
+            key={`border-${hasBorder}-checked-${checked}`}
+          >
+            <Typography color='gray-500' variant='label-bold'>
+              hasBorder = {String(hasBorder)} · checked = {String(checked)}
+            </Typography>
+            <SelectionItem
+              checked={checked}
+              hasBorder={hasBorder}
+              label={label}
+              onChange={onChange}
+            />
+          </Flex>
+        )),
+      )}
     </Flex>
   ),
 };

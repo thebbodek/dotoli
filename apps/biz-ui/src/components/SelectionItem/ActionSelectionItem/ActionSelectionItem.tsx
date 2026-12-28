@@ -5,14 +5,19 @@ import { generateSelectionItemStyle } from '@/components/SelectionItem/shared/ut
 const ActionSelectionItem = ({
   label,
   isSelected,
+  hasBorder,
   className,
   onClick,
   ref,
 }: ActionSelectionItemProps) => {
   return (
     <button
+      className={generateSelectionItemStyle({
+        isSelected,
+        hasBorder,
+        className,
+      })}
       aria-current={isSelected}
-      className={generateSelectionItemStyle({ isSelected, className })}
       ref={ref}
       type='button'
       onClick={onClick}

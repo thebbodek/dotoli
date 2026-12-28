@@ -23,6 +23,7 @@ Figma: [SelectionItem 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIO
 | 축           | Figma 이름   | 값               |
 | ------------ | ------------ | ---------------- |
 | 선택 여부    | `isSelected` | `false` · `true` |
+| 테두리       | `hasBorder`  | `false`(기본) · `true` (DOTOLI-381) |
 
 **`disabled` 축이 없습니다.**
 
@@ -39,7 +40,10 @@ Figma: [SelectionItem 섹션](https://www.figma.com/design/IGi6n6Cz0bB54WWlhivIO
 | 상태       | 배경         | 테두리            | 배지   |
 | ---------- | ------------ | ----------------- | ------ |
 | `default`  | `base/white` | **없음**          | 없음   |
+| `default` + `hasBorder` | `base/white` | 1px `gray/200` | 없음 |
 | `selected` | `blue/100`   | 1px `blue/300`    | 있음   |
+
+`selected`는 `hasBorder`와 상관없이 같습니다. `hasBorder`가 바꾸는 것은 미선택 카드뿐입니다.
 
 ### 테두리는 `inset-ring`입니다 — `ItemCheckbox`와 갈립니다
 
@@ -129,13 +133,20 @@ Figma의 배지가 `Badge` 컴포넌트 인스턴스(`533:1676`)이고, `variant
 
 - **`gap-[10px]`은 Figma에 없는 추가입니다.** Figma는 라벨이 `whitespace-nowrap`이고 컨테이너가 `justify-between`이라 라벨이 길어지면 배지와 겹칩니다. `ItemCheckbox`가 이미 `flex-1` + `gap-[10px]`이라 같은 값을 맞췄습니다.
 
+- **미선택 테두리는 `hasBorder`로 켭니다. 기본값은 `false`입니다 (DOTOLI-381).** 고객앱 UT 업체 선택 화면과 업체 선택 시트가 흰 배경 위에 카드를 놓아, 미선택 카드(`bg-white`)가 배경과 구분되지 않았습니다. Figma 세트 `128:474`에 같은 이름의 축이 생겼습니다(12/28 publish).
+
+  - **이름은 `InfoBanner`의 `hasBorder`와 맞췄습니다.** 「테두리의 존재」라 CLAUDE.md 「Boolean prop」의 `has` 자리입니다. 기본값은 반대입니다. `InfoBanner`는 원래 테두리가 있던 컴포넌트라 `true`이고([info.md](./info.md) 「DOTOLI-341」), 여기는 원래 없던 테두리를 더하는 축이라 `false`입니다. 덕분에 기존 사용처는 화면이 바뀌지 않습니다.
+  - **값은 `ItemCheckbox` 미선택 테두리와 같은 1px `gray/200`입니다** (진주님 결정). 그리는 방식은 `ItemCheckbox`의 `border`가 아니라 기존 선택 테두리와 같은 `inset-ring`입니다. 위 「테두리는 `inset-ring`입니다」의 근거가 그대로 적용됩니다. `border`면 미선택 카드만 콘텐츠 박스가 2px 줄어 선택 전후로 라벨이 밀립니다.
+  - **선택 상태는 손대지 않습니다.** `blue/300` 테두리가 이미 있어서, `hasBorder`가 선택 카드에 `gray/200`을 겹치면 클래스 순서로 색이 정해지는 일이 생깁니다. 그래서 `generateSelectionItemStyle`이 미선택일 때만 `SELECTION_ITEM_BORDER_STYLE`을 붙입니다.
+  - **`SelectionItemOption`에 넣지 않고 `SelectionItemBorderOption`으로 따로 뒀습니다.** `SelectionItemOption`은 `SelectionItemContentProps`도 extends하는데, 라벨과 배지만 그리는 조각에 테두리 prop이 내려갈 이유가 없습니다.
+
 - **`disabled`를 넣지 않습니다.** Figma에 축이 없습니다 (`ItemCheckbox` · `Chip`과 같은 판단).
 
 - **접근성 이름은 `label`이 집니다.** `<label>`이 input을 감싸고 그 안에 텍스트가 있습니다. 「폼 컨트롤 공통」 6의 반대편 사례라 `aria-label`을 열지 않았습니다. **배지는 `Badge`가 `<span>`으로 렌더하므로 라벨 텍스트에 `선택중`이 함께 읽힙니다** — 선택 상태가 이름에 섞이지만, radio의 `checked` 상태를 보조기술이 따로 읽어 주므로 중복일 뿐 정보 손실은 없습니다.
 
 ## API
 
-**둘이 공유하는 것** — `label`(필수, 카드 텍스트이자 접근성 이름) · `className`(선택, 카드에 적용) · `ref`.
+**둘이 공유하는 것** — `label`(필수, 카드 텍스트이자 접근성 이름) · `hasBorder`(선택, 기본 `false`, 미선택 카드에 1px `gray/200` 테두리) · `className`(선택, 카드에 적용) · `ref`.
 
 **갈리는 것**
 
@@ -164,17 +175,18 @@ Figma의 배지가 `Badge` 컴포넌트 인스턴스(`533:1676`)이고, `variant
 
 ## Storybook
 
-`apps/storybook/src/stories/biz-ui/SelectionItem.stories.tsx`, `meta.title`은 `core/biz-ui/SelectionItem`. 스토리 5종입니다.
+`apps/storybook/src/stories/biz-ui/SelectionItem.stories.tsx`, `meta.title`은 `core/biz-ui/SelectionItem`. 스토리 6종입니다.
 
 - `Default` — 컨트롤 패널용. `onChange`가 비어 있어 캔버스에서는 선택되지 않습니다
 - `States` — Figma 문서 프레임과 같은 배치로 `checked` 2조합
 - `SingleSelect` — 매장 3개를 같은 `name`으로 묶어 **하나만 선택되는 것**을 확인
 - `LongLabel` — 라벨이 카드를 넘칠 때 어절 단위로 줄바꿈되는 것. 배지가 있는 쪽(`checked=true`)이 더 좁아지는 것을 함께 봅니다
 - `LineBreakLabel` — 라벨의 `\n` 줄바꿈 (DOTOLI-377)
+- `Border` — `hasBorder` × `checked` 4조합 (DOTOLI-381)
 
-`ActionSelectionItem.stories.tsx`가 따로 있고 `meta.title`은 `core/biz-ui/ActionSelectionItem`입니다. **소스는 계열로 중첩됐지만 스토리 타이틀은 평평합니다** — 계열명과 대표 컴포넌트명이 같아 `core/biz-ui/SelectionItem`이 스토리이자 폴더가 되기 때문이고, 근거는 [chip.md](./chip.md) 「Storybook」에 있습니다. 스토리 5종입니다.
+`ActionSelectionItem.stories.tsx`가 따로 있고 `meta.title`은 `core/biz-ui/ActionSelectionItem`입니다. **소스는 계열로 중첩됐지만 스토리 타이틀은 평평합니다** — 계열명과 대표 컴포넌트명이 같아 `core/biz-ui/SelectionItem`이 스토리이자 폴더가 되기 때문이고, 근거는 [chip.md](./chip.md) 「Storybook」에 있습니다. 스토리 6종입니다.
 
-- `Default` · `States` · `LongLabel` · `LineBreakLabel` — radio판과 같은 배치. **두 판의 카드가 한 글자도 다르지 않은지** 나란히 놓고 봅니다
+- `Default` · `States` · `Border` · `LongLabel` · `LineBreakLabel` — radio판과 같은 배치. **두 판의 카드가 한 글자도 다르지 않은지** 나란히 놓고 봅니다
 - `CompanySwitch` — 이 컴포넌트가 존재하는 이유. 업체 3개 중 **현재 업체를 다시 눌러도 `onClick`이 오는 것**과 다른 업체를 눌렀을 때가 갈리는 것을 마지막 동작 문구로 확인합니다
 
 카드가 `w-full`이라 `DOCUMENT_FRAME_WIDTH = 'w-[340px]'`로 감쌉니다 (`ItemCheckbox` · `NotificationCard` 선례).
@@ -213,3 +225,14 @@ Storybook 렌더의 계산값으로 대조했습니다.
 **폴더 승격이라 `dist`를 지우고 재빌드했습니다** — 안 그러면 옮기기 전 경로의 타입 선언이 남아 조용히 어긋납니다. 재빌드 후 공개 API에 `SelectionItem` · `ActionSelectionItem`이 둘 다 있고 `SelectionItemContent` · `generateSelectionItemStyle`은 없습니다.
 
 **신규 export라 Storybook 재시작이 필요했습니다** (CLAUDE.md 「검증」의 `managedPaths` 함정). DOTOLI-246 때 안 걸렸던 것과 갈리는 지점입니다 — 그때는 클래스만 새로 나왔고 이번은 export가 새로 생겼습니다.
+
+### DOTOLI-381
+
+| 항목                     | 기대                               | 실측                                                            |
+| ------------------------ | ---------------------------------- | --------------------------------------------------------------- |
+| 미선택 · `hasBorder` 없음 | 테두리 없음 (기존과 같음)          | `none` · 두 판 모두                                              |
+| 미선택 · `hasBorder`      | 흰 배경 · 1px `gray/200`           | `rgb(255,255,255)` · `rgb(227,230,238) 0 0 0 1px inset` · 두 판 모두 |
+| 선택 · `hasBorder` 유무   | `blue/100` · 1px `blue/300`로 같음 | 둘 다 `rgb(235,243,255)` · `rgb(151,190,250) 0 0 0 1px inset`     |
+| 카드 높이                 | 56                                 | **56** · 4조합 · 두 판 모두                                       |
+
+새 export가 공개 타입(`SelectionItemBorderOption`)과 상수(`SELECTION_ITEM_BORDER_STYLE`)뿐이고 컴포넌트가 아니라, Storybook은 재빌드한 `dist`를 처음 띄운 서버에서 확인했습니다.

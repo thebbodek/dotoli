@@ -6,6 +6,7 @@ import { generateSelectionItemStyle } from '@/components/SelectionItem/shared/ut
 const SelectionItem = ({
   label,
   checked,
+  hasBorder,
   id,
   name,
   value,
@@ -15,7 +16,11 @@ const SelectionItem = ({
 }: SelectionItemProps) => {
   return (
     <label
-      className={generateSelectionItemStyle({ isSelected: checked, className })}
+      className={generateSelectionItemStyle({
+        isSelected: checked,
+        hasBorder,
+        className,
+      })}
     >
       <input
         checked={checked}
