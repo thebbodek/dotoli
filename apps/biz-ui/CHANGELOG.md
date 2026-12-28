@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.98
+
+### Patch Changes
+
+- 26844f0: DOTOLI-381 biz-ui > SelectionItem > hasBorder 추가
+
 ## 0.0.97
 
 ### Patch Changes
