@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.99
+
+### Patch Changes
+
+- a181d78: DOTOLI-382 biz-ui > BottomSheet > 본문 첫 섹션 위 여백 6
+
 ## 0.0.98
 
 ### Patch Changes
