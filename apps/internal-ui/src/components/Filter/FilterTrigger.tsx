@@ -36,10 +36,11 @@ const FilterTrigger = () => {
     <div
       className={clsx(
         'rounded-in-8 flex h-8 w-full items-center justify-between gap-x-1 overflow-hidden border px-4 py-2',
-        !disabled && 'border-in-gray-02 bg-white',
-        hasValue && 'border-in-primary-05 text-in-primary-06',
+        !disabled && 'bg-white',
+        !disabled && !hasValue && 'border-in-gray-02',
+        !disabled && hasValue && 'border-in-primary-05 text-in-primary-06',
         disabled &&
-          'bg-in-gray-02 border-in-gray-04 text-in-gray-04 cursor-not-allowed',
+          'bg-in-gray-02 border-in-gray-04 text-in-gray-05 cursor-not-allowed',
       )}
       aria-disabled={disabled}
       ref={ref}
@@ -51,21 +52,26 @@ const FilterTrigger = () => {
       <Flex align={{ items: 'center' }} gap={{ row: '4' }}>
         <Icon
           className={clsx(
-            'text-in-gray-06 text-[1rem]',
-            hasValue && 'text-inherit',
+            'text-[1rem]',
+            hasValue || disabled ? 'text-inherit' : 'text-in-gray-06',
           )}
           iconKey='funnel-simple'
           weight='regular'
           aria-hidden
         />
         <Typography
-          color={!hasValue ? 'gray-07' : undefined}
+          color={!hasValue && !disabled ? 'gray-07' : undefined}
           variant='body-14-m'
         >
           필터
         </Typography>
         {hasValue && (
-          <dl className='bg-in-primary-02 rounded-in-full in-flex-v-stack-center h-[1.125rem] w-[1.125rem] text-center'>
+          <dl
+            className={clsx(
+              'rounded-in-full in-flex-v-stack-center h-[1.125rem] w-[1.125rem] text-center',
+              disabled ? 'bg-in-gray-03' : 'bg-in-primary-02',
+            )}
+          >
             <dt className='sr-only'>선택된 필터 옵션 갯수</dt>
             <dd className='text-in-body-12-b'>{count}</dd>
           </dl>

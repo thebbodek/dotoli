@@ -35,7 +35,7 @@ export const CHECKBOX_STYLES = {
     label: 'peer-checked:text-in-black',
   },
   [CHECKBOX_STATE.DISABLED]: {
-    icon: 'peer-disabled:border-in-gray-02 peer-disabled:bg-in-gray-02',
+    icon: 'peer-disabled:border-in-gray-02 peer-checked:peer-disabled:bg-in-gray-02',
     label: 'peer-disabled:text-in-gray-05',
   },
 } as const;

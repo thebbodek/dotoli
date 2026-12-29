@@ -94,7 +94,7 @@ const Input = <T extends InputElementType, P extends InputElement<T>>({
         className={clsx(
           className,
           !isError &&
-            'focus-within:border-in-primary-05 focus-within:outline-in-gray-02 focus-within:outline-2',
+            'focus-within:border-in-primary-05 focus-within:outline-in-primary-02 focus-within:outline-2',
         )}
         disabled={isDisabled}
         isError={isError}

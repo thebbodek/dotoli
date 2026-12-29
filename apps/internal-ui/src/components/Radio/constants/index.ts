@@ -34,7 +34,7 @@ export const RADIO_STYLES = {
     label: 'peer-checked:text-in-black',
   },
   [RADIO_STATE.DISABLED]: {
-    icon: 'peer-disabled:before:bg-in-gray-02 peer-disabled:border-in-gray-02',
+    icon: 'peer-checked:peer-disabled:before:bg-in-gray-02 peer-disabled:border-in-gray-02',
     label: 'peer-disabled:text-in-gray-05',
   },
 } as const;
