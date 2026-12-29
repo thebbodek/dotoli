@@ -1,5 +1,11 @@
 # @bbodek/biz-ui
 
+## 0.0.100
+
+### Patch Changes
+
+- a40ce27: DOTOLI-383 biz-ui > HeaderBar > 한쪽 버튼만 있을 때 타이틀 가운데 정렬
+
 ## 0.0.99
 
 ### Patch Changes
