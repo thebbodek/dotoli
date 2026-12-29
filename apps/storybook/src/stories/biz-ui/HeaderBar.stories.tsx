@@ -30,7 +30,23 @@ const TITLES = {
   [HEADER_BAR_TYPES.BOTTOM_SHEET]: BOTTOM_SHEET_TITLE,
 };
 
+const NAVIGATION_LONG_TITLE =
+  '6월 5주 - 7월 1주 주문 · 최고의 맛 한식뷔페 본점 고정주문 확인';
+
 const NOTIFICATION_HREF = '/notifications';
+
+// 세로 가운데선. 타이틀 글자가 행 전체의 가운데에 오는지 눈으로 대조한다
+const CENTER_GUIDE_STYLE =
+  'pointer-events-none absolute inset-y-0 left-1/2 w-px bg-red-400';
+
+const NAVIGATION_BUTTON_CASES = [
+  { label: '뒤로 · 닫기', hasBack: true, hasClose: true },
+  { label: '뒤로만', hasBack: true, hasClose: false },
+  { label: '닫기만', hasBack: false, hasClose: true },
+  { label: '버튼 없음', hasBack: false, hasClose: false },
+];
+
+const NAVIGATION_TITLES = [NAVIGATION_TITLE, NAVIGATION_LONG_TITLE];
 
 const PROGRESS_STEPS = [1, 2, 3];
 
@@ -231,6 +247,36 @@ export const Progress: Story = {
           />
         </Flex>
       ))}
+    </Flex>
+  ),
+};
+
+// 버튼이 없는 쪽도 같은 1fr 칸이 남아 타이틀이 행 전체의 가운데에 온다
+// 긴 타이틀에 버튼이 한쪽만 있으면 버튼 옆에서 시작해 말줄임된다 (docs/biz-ui/components/header-bar.md)
+export const NavigationButtons: Story = {
+  parameters: { controls: { disable: true } },
+  render: ({ onBack, onClose, ...args }) => (
+    <Flex className={DOCUMENT_FRAME_WIDTH} direction='column' gap='24'>
+      {NAVIGATION_TITLES.map((title) =>
+        NAVIGATION_BUTTON_CASES.map(({ label, hasBack, hasClose }) => (
+          <Flex direction='column' gap='8' key={`${title}-${label}`}>
+            <Typography color='gray-500' variant='label-bold'>
+              {label}
+              {title === NAVIGATION_LONG_TITLE && ' · 긴 타이틀'}
+            </Typography>
+            <Flex className='relative'>
+              <HeaderBar
+                {...args}
+                title={title}
+                type={HEADER_BAR_TYPES.NAVIGATION}
+                onBack={hasBack ? onBack : undefined}
+                onClose={hasClose ? onClose : undefined}
+              />
+              <span className={CENTER_GUIDE_STYLE} aria-hidden />
+            </Flex>
+          </Flex>
+        )),
+      )}
     </Flex>
   ),
 };

@@ -9,7 +9,10 @@ import {
   HEADER_BAR_CLOSE_ICON_KEY,
   HEADER_BAR_CLOSE_LABEL,
   HEADER_BAR_DEFAULT_TITLE_ELEMENT,
+  HEADER_BAR_NAVIGATION_ROW_LAYOUT_STYLE,
+  HEADER_BAR_NAVIGATION_SLOT_STYLES,
   HEADER_BAR_NAVIGATION_TITLE_STYLE,
+  HEADER_BAR_ROW_LAYOUT_STYLE,
   HEADER_BAR_ROW_STYLE,
   HEADER_BAR_THEME_STYLES,
   HEADER_BAR_THEMED_TITLE_STYLE,
@@ -42,6 +45,15 @@ const HeaderBar = ({
   const { CONTAINER, TITLE } = HEADER_BAR_THEME_STYLES[theme];
   const isHome = type === HEADER_BAR_TYPES.HOME;
   const isNavigation = type === HEADER_BAR_TYPES.NAVIGATION;
+  const isBottomSheet = type === HEADER_BAR_TYPES.BOTTOM_SHEET;
+  const closeButton = !isHome && !!onClose && (
+    <HeaderBarNavigationButton
+      iconKey={HEADER_BAR_CLOSE_ICON_KEY}
+      iconPosition={BUTTON_ICON_POSITIONS.RIGHT}
+      label={HEADER_BAR_CLOSE_LABEL}
+      onClick={onClose}
+    />
+  );
 
   return (
     <header
@@ -49,17 +61,32 @@ const HeaderBar = ({
         className,
         HEADER_BAR_BASE_STYLE,
         CONTAINER,
-        type === HEADER_BAR_TYPES.BOTTOM_SHEET && HEADER_BAR_BOTTOM_SHEET_STYLE,
+        isBottomSheet && HEADER_BAR_BOTTOM_SHEET_STYLE,
       )}
     >
-      <div className={HEADER_BAR_ROW_STYLE}>
-        {isNavigation && !!onBack && (
-          <HeaderBarNavigationButton
-            iconKey={HEADER_BAR_BACK_ICON_KEY}
-            iconPosition={BUTTON_ICON_POSITIONS.LEFT}
-            label={HEADER_BAR_BACK_LABEL}
-            onClick={onBack}
-          />
+      <div
+        className={clsx(
+          HEADER_BAR_ROW_STYLE,
+          isNavigation
+            ? HEADER_BAR_NAVIGATION_ROW_LAYOUT_STYLE
+            : HEADER_BAR_ROW_LAYOUT_STYLE,
+        )}
+      >
+        {isNavigation && (
+          <div
+            className={
+              HEADER_BAR_NAVIGATION_SLOT_STYLES[BUTTON_ICON_POSITIONS.LEFT]
+            }
+          >
+            {!!onBack && (
+              <HeaderBarNavigationButton
+                iconKey={HEADER_BAR_BACK_ICON_KEY}
+                iconPosition={BUTTON_ICON_POSITIONS.LEFT}
+                label={HEADER_BAR_BACK_LABEL}
+                onClick={onBack}
+              />
+            )}
+          </div>
         )}
         {isHome ? (
           <HeaderBarHomeTitle
@@ -90,13 +117,16 @@ const HeaderBar = ({
             theme={theme}
           />
         )}
-        {!isHome && !!onClose && (
-          <HeaderBarNavigationButton
-            iconKey={HEADER_BAR_CLOSE_ICON_KEY}
-            iconPosition={BUTTON_ICON_POSITIONS.RIGHT}
-            label={HEADER_BAR_CLOSE_LABEL}
-            onClick={onClose}
-          />
+        {isNavigation ? (
+          <div
+            className={
+              HEADER_BAR_NAVIGATION_SLOT_STYLES[BUTTON_ICON_POSITIONS.RIGHT]
+            }
+          >
+            {closeButton}
+          </div>
+        ) : (
+          closeButton
         )}
         {isNavigation && !!progressOption && (
           <HeaderBarProgress {...progressOption} />

@@ -42,8 +42,12 @@ export const HEADER_BAR_BASE_STYLE = clsx(
   HEADER_BAR_THEME_TRANSITION_STYLE,
 );
 
-export const HEADER_BAR_ROW_STYLE =
-  'flex-h-stack relative h-[54px] items-center justify-between px-[20px]';
+export const HEADER_BAR_ROW_STYLE = 'relative h-[54px] items-center px-[20px]';
+
+export const HEADER_BAR_ROW_LAYOUT_STYLE = 'flex-h-stack justify-between';
+
+export const HEADER_BAR_NAVIGATION_ROW_LAYOUT_STYLE =
+  'grid grid-cols-[1fr_auto_1fr]';
 
 export const HEADER_BAR_BOTTOM_SHEET_STYLE = 'rounded-t-16';
 
@@ -54,7 +58,7 @@ export const HEADER_BAR_THEMED_TITLE_STYLE = clsx(
   HEADER_BAR_THEME_TRANSITION_STYLE,
 );
 
-export const HEADER_BAR_NAVIGATION_TITLE_STYLE = 'flex-1 text-center';
+export const HEADER_BAR_NAVIGATION_TITLE_STYLE = 'text-center';
 
 export const HEADER_BAR_HOME_TITLE_WRAPPER_STYLE = clsx(
   'flex-h-stack min-w-0',
@@ -109,6 +113,14 @@ export const HEADER_BAR_CLOSE_ICON_KEY = 'x';
 
 export const HEADER_BAR_NAVIGATION_BUTTON_STYLE =
   'flex-h-stack-center relative shrink-0 cursor-pointer gap-[2px] rounded-6 text-gray-800 text-label-bold';
+
+export const HEADER_BAR_NAVIGATION_SLOT_STYLES: Record<
+  ButtonIconPosition,
+  string
+> = {
+  [BUTTON_ICON_POSITIONS.LEFT]: 'flex-h-stack justify-start whitespace-nowrap',
+  [BUTTON_ICON_POSITIONS.RIGHT]: 'flex-h-stack justify-end whitespace-nowrap',
+};
 
 export const HEADER_BAR_NAVIGATION_BUTTON_ICON_STYLE = 'text-gray-400';
 

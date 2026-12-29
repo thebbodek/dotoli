@@ -376,6 +376,12 @@ biz-customer-app 주문 메인 신규 시안(Claude Design 캔버스 Q1~Q5)을 F
 
 고객앱 UT 업체 선택(`SelectionItem`)과 업체 선택 시트(`ActionSelectionItem`)가 흰 배경 위에 놓여 미선택 카드의 경계가 안 보이는 것을 푼 작업입니다(12/28 발행, 에픽 DOTOLI-212 · Sprint 15). DS 세트 `128:474`에 `hasBorder` 축이 생겨 12/28 publish됐습니다. 고객앱 적용은 이 티켓 밖입니다.
 
+### biz-ui HeaderBar 한쪽 버튼 타이틀 가운데
+
+- [x] DOTOLI-383 biz-ui > HeaderBar > 한쪽 버튼만 있을 때 타이틀 가운데 정렬
+
+고객앱 1차 QA에서 뒤로만 있는 화면(조직관리 등)의 타이틀이 가운데가 아니라는 지적을 푼 작업입니다(12/29 발행, 에픽 DOTOLI-212 · Sprint 15). 고객앱 버전업은 BP 티켓으로 따로 합니다.
+
 ---
 
 ## 태스크 상세
@@ -513,6 +519,7 @@ DOTOLI-318에서 `InfoBanner`가 이 컴포넌트의 결정에 맞춰 첫 줄 �
 | DOTOLI-379 | `CalendarDayButton`에 등록된 기간 막대 `markedType`(`none` · `start` · `middle` · `end` · `single`) · `markedLabel`, `Calendar`에 `markedRanges` 추가(Figma `1517:2801` · `1520:2842`). 막대 `gray/100` 높이 16 · 아래 2, 시작 · 하루짜리 칸은 날짜 라벨 대신 기간 글자(11 Medium, 토큰 밖), 비활성 칸에도 그림. 선택 배경이 막대를 덮어 선택 칸은 막대 · 라벨을 그리지 않음. 라벨 강조(`primary` · `gray`)를 비활성 칸에서도 지킴(오늘 회색 QA, 12/23 사용자 결정). 선택 칸 라벨 흰색 → 숨김은 동작 변경, 기간 막대는 비파괴 | [components/calendar.md](./components/calendar.md) |
 | DOTOLI-380 | `OrderBoxQuantity.boxCount`를 `number \| null`로 넓힘. null(미주문)만 「주문 없음」 · `empty`(`gray-400`), 0은 「0박스」(개수 괄호 없음, 셀 색 `gray-800` · 잠김 `gray-500`), N은 「N박스 (M개)」. `previous`도 같은 규칙(「3박스 (150개) → 0박스」). `OrderInputCard` 패널도 같이 바뀜. 타입은 비파괴이나 0을 미주문으로 넘기던 소비 앱은 표시가 바뀌는 동작 변경 | [components/order.md](./components/order.md) |
 | DOTOLI-381 | `SelectionItem` · `ActionSelectionItem`에 `hasBorder`(기본 `false`) 추가(Figma 세트 `128:474`의 새 축). 미선택 + `hasBorder`면 흰 배경에 1px `gray/200` `inset-ring`(`ItemCheckbox` 미선택 테두리와 같은 색). 선택 상태(`blue/100` · `blue/300`)는 `hasBorder`와 무관. 높이 56 그대로. 비파괴 | [components/selection-item.md](./components/selection-item.md) |
+| DOTOLI-383 | `navigation` 행을 `justify-between` flex에서 3칸 grid(`1fr` · `auto` · `1fr`)로. 좌우 칸은 버튼이 없어도 그려서 타이틀이 행 전체 기준 가운데에 옴(뒤로만 · 닫기만이던 화면이 바뀌는 시각 변경, 둘 다 · 버튼 없음은 그대로). `HEADER_BAR_ROW_STYLE`에서 레이아웃 클래스를 `HEADER_BAR_ROW_LAYOUT_STYLE` · `HEADER_BAR_NAVIGATION_ROW_LAYOUT_STYLE`로 떼어냄(공개 상수 값 변경, 소비 앱 사용처 0건). API 그대로 | [components/header-bar.md](./components/header-bar.md) |
 
 계획 단계에서만 의미가 있던 것(사전 점검 표 · 생성 파일 목록 · API 초안)은 실물 코드가 대신하므로 남기지 않았습니다.
 
