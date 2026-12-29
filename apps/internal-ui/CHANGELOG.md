@@ -1,5 +1,11 @@
 # @bbodek/internal-ui
 
+## 0.0.140
+
+### Patch Changes
+
+- cdb7c57: DOTOLI-384 internal-ui > Checkbox·Radio·Filter·Input > disabled·포커스 색 DS 기준 수정
+
 ## 0.0.139
 
 ### Patch Changes
